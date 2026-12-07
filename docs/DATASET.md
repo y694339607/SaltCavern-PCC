@@ -50,7 +50,7 @@ The unpacked tree is shown in "Where the scripts read data from" in the root `RE
 list in the repository (`data/splits/samples.csv`) is identical to
 `$SCC_ROOT/dataset/pc_v2/samples.csv`.
 
-### Coordinate frame (important)
+### Coordinate frame 
 
 - Released coordinates: radial coordinates are converted to metres with 0.3048; vertical
   coordinates retain foot values. The affine map `z_m = 0.3048 z` is supplied with the data.
@@ -67,7 +67,7 @@ list in the repository (`data/splits/samples.csv`) is identical to
 - The z coordinate of a cloud is local and its origin does not correspond to the ground surface;
   absolute depth cannot be read from z.
 
-### Source-profile verification statistics (§3.2; not the V_field used in evaluation)
+### Source-profile verification statistics
 
 - Unperturbed axisymmetric source-profile volume over 500 cavities: median 359 094 m³, 10th
   percentile ≈ 9.5×10⁴ m³, maximum ≈ 1.1×10⁶ m³.
@@ -131,8 +131,7 @@ information in `CITATION.cff` and the root README; see also `LICENSES.md`.
 
 ### 1024 点输入采样
 
-1024 点采样索引不单独发布。ID-1024 输入可由固定主种子、腔体编号与保留率档位，通过公开
-采样代码确定性重建。样本与腔体、档位和随机种子的对应关系见 `data/splits/samples.csv`。
+ID-1024 输入可由固定主种子、腔体编号与保留率档位，通过公开采样代码确定性重建。样本与腔体、档位和随机种子的对应关系见 `data/splits/samples.csv`。
 
 ```text
 SeedSequence(20260921, spawn_key=[num, level, 2])
@@ -151,7 +150,7 @@ SeedSequence(20260921, spawn_key=[num, level, 2])
 data from"。划分清单在仓库内为 `data/splits/samples.csv`，在数据树中对应
 `$SCC_ROOT/dataset/pc_v2/samples.csv`（内容相同）。
 
-### 坐标口径（重要）
+### 坐标口径
 
 - 发布坐标：径向坐标已按 0.3048 换算为米；垂向坐标保留英尺数值；附沿垂向仿射映射 z_m = 0.3048 z。
 - 体积、可积分切片数与共同支撑集合不受该映射影响（已核验：可积分切片数无翻转、相对误差逐位一致、
@@ -162,7 +161,7 @@ data from"。划分清单在仓库内为 `data/splits/samples.csv`，在数据�
   物理量纲，TOML 中存英尺）；该比较仅作量级核对。
 - 点云 z 为局部坐标，零点不与地表对应，绝对深度不由 z 值读出。
 
-### 源剖面核查统计（§3.2，不作为评价中的 V_field）
+### 源剖面核查统计
 
 - 500 腔未扰动轴对称源剖面体积：中位数 359 094 m³，第 10 百分位约 9.5×10⁴ m³，最大约 1.1×10⁶ m³。
 - 注入—溶蚀比 ΔV/V_inj：0.127–0.163，中位 0.149。

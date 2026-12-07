@@ -16,13 +16,10 @@ This repository provides:
 
 2. **An evaluation protocol that separates geometric error from volume error.** Two reference volumes (an independent simulated radius field V_field, and V_ref obtained by running the complete cloud through the same closure-and-integration pipeline), integrable-slice counting (N_slice), three-way common support (N_common), and input-matched no-completion baselines (ID-1024).
 
-3. **Manuscript and additional analyses.** Current Tables 5–6 cover nine grid–operator combinations and three validation runs. The initialization stratum, density stratification, three negative controls, and the local-surface/radial multi-value analyses are **additional analyses not in the current manuscript** (`code/stats/`).
+3. **Reproducible delivery.** Fixed split lists (`data/splits/samples.csv`), the per-sample metrics behind every table (`results/`), and the integration and statistics code in this repository.
 
-4. **Reproducible delivery.** Fixed split lists (`data/splits/samples.csv`), the per-sample metrics behind every table (`results/`), and the integration and statistics code in this repository.
 
 ## Main results (physical metric units)
-
-Current manuscript **Table 3** (test split, one protocol run):
 
 | Method | CD1 (m) | V_field (%) | V_ref (%) | N_slice |
 |---|---|---|---|---|
@@ -34,11 +31,6 @@ Current manuscript **Table 3** (test split, one protocol run):
 | PoinTr | 1.61 ± 0.42 | 7.821 | 8.814 | 300.2 |
 | Periodic spline | 1.60 ± 0.59 | 8.668 | 9.836 | 494.6 |
 | ID-1024 (no completion) | 1.97 ± 0.37 | 1.757 | **1.469** | 157.1 |
-
-Table 3’s volume columns are backed by `results/table4_per_sample.csv` (legacy filename)
-and the final 2×2 archive; CD₁ is produced by `code/evaluation/test_cd1.py`. Current
-Tables 4–6 are in [`docs/RESULTS.md`](docs/RESULTS.md). The validation table is kept there
-as an additional result and is not merged into Table 3.
 
 ## Repository layout
 
@@ -72,11 +64,8 @@ SaltCavern-PCC/
   repository (`data/splits/`, `results/`).
 - The benchmark is released in the recorded coordinate frame (radial coordinates converted to metres, vertical coordinates retaining foot values), together with the affine map z_m = 0.3048 z along the vertical. Volume-class conclusions are invariant to this map; distance-class conclusions hold only in the post-map frame (see manuscript §3.1).
 - The test split is included for full reproducibility together with the split lists.
-- **1024-point input sampling.** The 1024-point sampling index is **not** released as a
-  separate file. The ID-1024 input can be deterministically reconstructed from the fixed
-  master seed, the cavity number and the retention tier through the public sampling code.
-  The sample-to-cavity/tier/seed mapping is in `data/splits/samples.csv`.
-
+- **1024-point input sampling.**The ID-1024 input can be deterministically reconstructed from the fixed master seed, the cavity number and the retention tier through the public sampling code. The sample-to-cavity/tier/seed mapping is in `data/splits/samples.csv`.
+  
   ```text
   SeedSequence(20260921, spawn_key=[num, level, 2])
   → Philox

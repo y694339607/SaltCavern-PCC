@@ -1,4 +1,4 @@
-# Reproducibility map (manuscript ↔ repository scripts) · 复现对照表（论文 ↔ 仓库脚本）
+# Reproducibility map  · 复现对照表
 
 > Conventions · 通用约定: (1) scripts resolve inputs through `SCC_ROOT` (default `/data`),
 > see `docs/DATASET.md` (脚本通过 `SCC_ROOT` 定位输入，见 `docs/DATASET.md`); (2) geometric
@@ -10,7 +10,7 @@
 > 数据/顺序 20260921 与 20261001，顺序重复 20261101 与 20261102；九配置 G2/G3 行与三次
 > 验证集终点用统计种子 20261103；最终 2×2 主终点用 20261114).
 
-## 一、Data build chain · 数据构建链 (manuscript §3.1–§3.3, Figures 1–3)
+## 一、Data build chain · 数据构建链 
 
 | Step · 环节 | Script · 脚本 | Note · 说明 |
 |---|---|---|
@@ -28,7 +28,7 @@ LHS sampling is performed during the build; the TOML configurations and source r
 tables are build-time inputs and are not part of the release (see `docs/DATASET.md`).
 · LHS 采样在构建阶段执行；TOML 配置与源半径表属生成侧输入，不随发布。
 
-## 二、Training · 训练 (manuscript §3.4, Figure 4 left)
+## 二、Training · 训练 
 
 | Method · 方法 | Configuration · 配置 | Entry point · 入口 |
 |---|---|---|
@@ -44,7 +44,7 @@ Own components · 自有组件: `code/models/paired_data/` (paired dataset and t
 `code/models/completion_validator.py`. The backbone is AdaPoinTr and is not vendored (see
 `third_party/`). · 骨干为 AdaPoinTr，不入库。
 
-## 三、Baselines and export · 基线与导出 (manuscript §3.4, §3.6)
+## 三、Baselines and export · 基线与导出 
 
 | Object · 对象 | Script · 脚本 |
 |---|---|
@@ -52,7 +52,7 @@ Own components · 自有组件: `code/models/paired_data/` (paired dataset and t
 | Deep-model export · 深度模型导出 | `code/evaluation/export_adapointr_test.py` (both configurations), `export_pointr_test.py`, `export_pcn_test.py`, `export_pointr_validation.py`, `export_adapointr_validation.py` |
 | No-completion baseline ID-1024 · 不补全基线 | `code/baselines/identity_sampling.py` (Philox spawn `[cavity, level, 2]`, sampling without replacement), `identity_common_support.py` (common-support integration), `identity_pair_stats.py` (paired statistics) |
 
-## 四、Evaluation metrics · 评价指标 (manuscript §3.5–§3.6)
+## 四、Evaluation metrics · 评价指标 
 
 | Metric · 指标 | Script · 脚本 (validation / test · 验证集 / 测试集) |
 |---|---|
@@ -65,7 +65,7 @@ Own components · 自有组件: `code/models/paired_data/` (paired dataset and t
 | Band occupancy statistics (§3.4, median in-band share 0.0027) · 盲区带观测统计 | `code/evaluation/band_occupancy_stats.py` |
 | Per-level and fidelity (training-monitor frame) · 逐层/保真 | `per_level_eval.py`, `fidelity_eval.py`, `eval_masked.py` |
 
-## 五、Statistical inference and the main endpoint · 统计推断与主要终点 (§3.7, Tables 4–6)
+## 五、Statistical inference and the main endpoint · 统计推断与主要终点 
 
 Per-sample and summary results are in `results/`; the file-to-table mapping is in
 `results/README.md`. · 逐样本与汇总结果见 `results/`，文件名与图表的对应见
@@ -91,7 +91,7 @@ sign-test p-value is ≈ 1.8×10⁻¹⁵, so it certifies sign consistency only.
 脚本内。最终 2×2 终点用种子 20261114；九配置 G2/G3 行与三次验证集终点用 20261103。
 n = 50 腔时符号检验最小可达 p ≈ 1.8×10⁻¹⁵，仅表示符号一致性。
 
-## 六、Figures · 图件 (current manuscript Figures 1–5 · 当前论文图 1—图 5)
+## 六、Figures · 图件 
 
 | Figure · 图 | Script / data source · 脚本 / 数据源 |
 |---|---|
@@ -103,15 +103,3 @@ n = 50 腔时符号检验最小可达 p ≈ 1.8×10⁻¹⁵，仅表示符号一
 
 Figures are regenerated from `predictions/` and `results/` by the scripts in
 `code/figures/`. · 各图由 `code/figures/` 中的脚本从 `predictions/` 与 `results/` 重新生成。
-
-### Additional analysis figures, not current manuscript figures · 附加分析图件（非当前论文图）
-
-These are kept for traceability but are **not** Fig. 1–5 of the current manuscript.
-· 以下图件保留供追溯，但**不是**当前论文的图 1—图 5。
-
-| Retired figure · 原图 | Script / data source · 脚本 / 数据源 | Status · 状态 |
-|---|---|---|
-| Old Fig. 4 four mechanisms and the angular-resolution limit · 四类机制与角分辨率上限 | `fig_missingness_mechanisms.py`; archived version in `code/figures/_archive/fig_mechanisms_legacy.py` | the mechanisms are now **Table 2**, not a current figure |
-| Old Fig. 7 main endpoint over nine configurations · 九配置主终点 | `fig_nine_config_sensitivity_legacy.py` (archived in `code/figures/_archive/`); values in `results/nine_config_summary.csv` | current **Table 5**, not a current figure |
-| Old Fig. 8 spatial error and local surface · 空间误差与局部表面 | redraw scripts in `code/figures/`, working from the prediction tree and `results/` | additional analysis |
-| Old Fig. 9 radial multi-value geometry · 径向多值 | `fig_radial_multivalue.py`, `fig_conditional_differences.py` | additional analysis |
