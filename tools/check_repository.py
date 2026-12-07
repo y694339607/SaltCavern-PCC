@@ -61,6 +61,7 @@ for f in glob.glob(os.path.join(ROOT, '**', '*'), recursive=True):
 
 # 4
 scripts = {os.path.basename(p) for p in glob.glob(os.path.join(ROOT, 'code', '**', '*.py'), recursive=True)}
+scripts |= {os.path.basename(p) for p in glob.glob(os.path.join(ROOT, 'tools', '**', '*.py'), recursive=True)}
 for f in glob.glob(os.path.join(ROOT, '**', '*.md'), recursive=True):
     t = io.open(f, encoding='utf-8', errors='replace').read()
     for m in re.finditer(r'`([A-Za-z0-9_\-]+\.py)`', t):
@@ -69,7 +70,9 @@ for f in glob.glob(os.path.join(ROOT, '**', '*.md'), recursive=True):
 
 # 5
 bad = []
-for f in glob.glob(os.path.join(ROOT, 'code', '**', '*.py'), recursive=True):
+py_files = (glob.glob(os.path.join(ROOT, 'code', '**', '*.py'), recursive=True)
+            + glob.glob(os.path.join(ROOT, 'tools', '**', '*.py'), recursive=True))
+for f in py_files:
     try:
         ast.parse(io.open(f, encoding='utf-8').read())
     except SyntaxError as e:

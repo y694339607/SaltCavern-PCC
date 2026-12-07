@@ -25,6 +25,23 @@
   of a cavity always fall in the same subset. The split list is `data/splits/samples.csv` in the
   repository; the full data is a Release asset.
 
+### 1024-point input sampling
+
+The 1024-point sampling index is **not** released as a separate file. The ID-1024 input
+can be deterministically reconstructed from the fixed master seed, the cavity number and
+the retention tier through the public sampling code. The sample-to-cavity/tier/seed
+mapping is in `data/splits/samples.csv`.
+
+```text
+SeedSequence(20260921, spawn_key=[num, level, 2])
+→ Philox
+→ permutation(8192)[:1024]
+```
+
+`tools/check_sampling_reproducibility.py` verifies that two reconstructions agree, that
+the 1024 indices are unique and within `[0, 8191]`, and that the bundled example cloud
+`examples/partial/cav_021_L0.npy` can be indexed into a `(1024, 3)` cloud.
+
 ### Directory convention and environment variables
 
 Analysis scripts locate inputs through `SCC_ROOT` (default `/data`), with optional `SCC_ARCHIVE`
@@ -111,6 +128,21 @@ information in `CITATION.cff` and the root README; see also `LICENSES.md`.
 - 点云规模：残缺存储 8192 点；模型实际输入 1024 点（统一输入协议）；真值与深度模型输出 16384 点。
 - 划分：按腔体隔离 train/val/test = 400/50/50 腔（1200/150/150 对）；同一腔体三档进入同一子集；
   划分清单见 `data/splits/samples.csv`（仓库内），完整数据见 Releases。
+
+### 1024 点输入采样
+
+1024 点采样索引不单独发布。ID-1024 输入可由固定主种子、腔体编号与保留率档位，通过公开
+采样代码确定性重建。样本与腔体、档位和随机种子的对应关系见 `data/splits/samples.csv`。
+
+```text
+SeedSequence(20260921, spawn_key=[num, level, 2])
+→ Philox
+→ permutation(8192)[:1024]
+```
+
+`tools/check_sampling_reproducibility.py` 验证两次重建一致、1024 个索引不重复且位于
+`[0, 8191]`，并验证示例点云 `examples/partial/cav_021_L0.npy` 可按索引得到 `(1024, 3)`
+点云。
 
 ### 目录约定与环境变量
 

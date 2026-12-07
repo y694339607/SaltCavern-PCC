@@ -16,26 +16,29 @@ This repository provides:
 
 2. **An evaluation protocol that separates geometric error from volume error.** Two reference volumes (an independent simulated radius field V_field, and V_ref obtained by running the complete cloud through the same closure-and-integration pipeline), integrable-slice counting (N_slice), three-way common support (N_common), and input-matched no-completion baselines (ID-1024).
 
-3. **Robustness analyses.** Nine grid–operator combinations, three data-order runs, an initialization stratum, density stratification and three negative controls (`code/stats/`).
+3. **Manuscript and additional analyses.** Current Tables 5–6 cover nine grid–operator combinations and three validation runs. The initialization stratum, density stratification, three negative controls, and the local-surface/radial multi-value analyses are **additional analyses not in the current manuscript** (`code/stats/`).
 
 4. **Reproducible delivery.** Fixed split lists (`data/splits/samples.csv`), the per-sample metrics behind every table (`results/`), and the integration and statistics code in this repository.
 
 ## Main results (physical metric units)
 
-Overall table (one protocol run, val/test):
+Current manuscript **Table 3** (test split, one protocol run):
 
-| Method | Val CD1 (m) | Val V_field (%) | Val V_ref (%) | Test CD1 (m) | Test V_field (%) | Test V_ref (%) |
-|---|---|---|---|---|---|---|
-| Cylindrical nearest-neighbor (Cyl-NN) | 0.90 | 1.660 | 0.754 | 0.92 | 1.643 | 0.635 |
-| AdaPoinTr, masked supervision | 0.90 | 1.459 | 1.628 | 0.97 | 1.587 | 1.889 |
-| AdaPoinTr, full-region supervision | 0.95 | 1.468 | 2.123 | 1.00 | 1.765 | 2.322 |
-| PCN | 1.52 | 2.538 | 3.210 | 1.62 | 2.292 | 2.844 |
-| IDW | 1.19 | 4.260 | 5.618 | 1.27 | 4.695 | 6.081 |
-| PoinTr | 1.50 | 8.853 | 9.852 | 1.61 | 7.821 | 8.814 |
-| Periodic spline | 1.77 | 198.399* | 202.430* | 1.60 | 8.668 | 9.836 |
-| ID-1024 (no completion) | 1.87 | 1.843 | — | 1.97 | 1.757 | — |
+| Method | CD1 (m) | V_field (%) | V_ref (%) | N_slice |
+|---|---|---|---|---|
+| Cylindrical nearest-neighbor (Cyl-NN) | 0.92 ± 0.17 | 1.643 | 0.635 | 494.6 |
+| AdaPoinTr, masked supervision | 0.97 ± 0.20 | 1.587 | 1.889 | 402.2 |
+| AdaPoinTr, full-region supervision | 1.00 ± 0.20 | 1.765 | 2.322 | 402.6 |
+| PCN | 1.62 ± 0.44 | 2.292 | 2.844 | 459.3 |
+| IDW | 1.27 ± 0.32 | 4.695 | 6.081 | 494.6 |
+| PoinTr | 1.61 ± 0.42 | 7.821 | 8.814 | 300.2 |
+| Periodic spline | 1.60 ± 0.59 | 8.668 | 9.836 | 494.6 |
+| ID-1024 (no completion) | 1.97 ± 0.37 | 1.757 | **1.469** | 157.1 |
 
-*Validation mean dominated by extreme failures (median 4.723%/5.969%).
+Table 3’s volume columns are backed by `results/table4_per_sample.csv` (legacy filename)
+and the final 2×2 archive; CD₁ is produced by `code/evaluation/test_cd1.py`. Current
+Tables 4–6 are in [`docs/RESULTS.md`](docs/RESULTS.md). The validation table is kept there
+as an additional result and is not merged into Table 3.
 
 ## Repository layout
 
@@ -69,6 +72,16 @@ SaltCavern-PCC/
   repository (`data/splits/`, `results/`).
 - The benchmark is released in the recorded coordinate frame (radial coordinates converted to metres, vertical coordinates retaining foot values), together with the affine map z_m = 0.3048 z along the vertical. Volume-class conclusions are invariant to this map; distance-class conclusions hold only in the post-map frame (see manuscript §3.1).
 - The test split is included for full reproducibility together with the split lists.
+- **1024-point input sampling.** The 1024-point sampling index is **not** released as a
+  separate file. The ID-1024 input can be deterministically reconstructed from the fixed
+  master seed, the cavity number and the retention tier through the public sampling code.
+  The sample-to-cavity/tier/seed mapping is in `data/splits/samples.csv`.
+
+  ```text
+  SeedSequence(20260921, spawn_key=[num, level, 2])
+  → Philox
+  → permutation(8192)[:1024]
+  ```
 
 ## Getting started
 
@@ -131,6 +144,7 @@ python code/evaluation/baseline_recon.py           # rule-based baselines
 python code/evaluation/val_volume.py      # volume / N_slice (val)
 python code/evaluation/val_common_support.py      # common support (val)
 python code/stats/common_support_val_main.py     # main endpoint (test)
+python code/stats/test_2x2_bootstrap.py          # final 2×2 endpoint (Table 4)
 ```
 
 Most analysis scripts keep the original instance-side path root `/data`; adjust the root variables at the top of each script when running elsewhere. Script-to-paper mapping: [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
@@ -141,9 +155,13 @@ python tools/check_repository.py verifies that every prediction directory, confi
 referenced by the code and the documentation actually exists, and that all Python files parse.
 It exits non-zero on any mismatch.
 
+Two manuscript-sync tools complement it: `python tools/check_manuscript_sync.py` checks the
+current Table 3–6 numbers against `results/`; `python tools/check_sampling_reproducibility.py`
+checks the deterministic ID-1024 reconstruction.
+
 ## Reproducibility notes
 
-- Comparative endpoints use paired same-cavity designs and cavity-level clustered bootstrap (10000 resamples, seed 20261103) with exact sign tests.
+- Comparative endpoints use paired same-cavity designs and cavity-level clustered bootstrap (10 000 resamples, 95 % percentile) with exact sign tests. The final 2×2 endpoint uses seed 20261114; the nine-configuration G2/G3 rows and the three validation endpoints use seed 20261103.
 - Geometric computation uses float64 / normalized coordinates; all reported metrics are in the physical-metric frame (z × 0.3048).
 
 ## Naming convention

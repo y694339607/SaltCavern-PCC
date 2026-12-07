@@ -8,10 +8,10 @@
 
 | File | Arm | Selected epoch | Role in the manuscript |
 |---|---|---|---|
-| `masked_main_e179.pt` | AdaPoinTr, blind-zone masked supervision | 179 | Table 4 row `adapointr_masked`; clouds in `predictions/*/pred_adapointr_masked/` |
-| `full_region_main_e169.pt` | AdaPoinTr, full-region supervision | 169 | Table 4 row `adapointr_full`; clouds in `predictions/*/pred_adapointr_full/` |
-| `pcn_main_e250.pt` | PCN | 243 | Table 4 row `pcn`; clouds in `predictions/*/pred_pcn/` |
-| `pointr_main_e250.pt` | PoinTr | 250 | Table 4 row `pointr`; clouds in `predictions/*/pred_pointr/` |
+| `masked_main_e179.pt` | AdaPoinTr, blind-zone masked supervision | 179 | Table 3 row `adapointr_masked`; clouds in `predictions/*/pred_adapointr_masked/` |
+| `full_region_main_e169.pt` | AdaPoinTr, full-region supervision | 169 | Table 3 row `adapointr_full`; clouds in `predictions/*/pred_adapointr_full/` |
+| `pcn_main_e250.pt` | PCN | 243 | Table 3 row `pcn`; clouds in `predictions/*/pred_pcn/` |
+| `pointr_main_e250.pt` | PoinTr | 250 | Table 3 row `pointr`; clouds in `predictions/*/pred_pointr/` |
 
 A SHA-256 list accompanies the four assets; verify a download with
 `sha256sum -c SHA256SUMS_checkpoints.txt`.
@@ -24,10 +24,12 @@ end-of-budget checkpoint; no end-of-budget weights are released.
 
 ### Not released as weights
 
-- Data-order repeats (Tables 7–8), the initialization stratum and the negative controls
-  (Section 4.5) were run, but only their per-sample metrics are released
-  (`results/repeats_per_sample.csv`, `results/init_repeats_per_sample.csv`,
-  `results/negative_control_init_per_sample.csv`).
+- The validation runs behind current Table 6, the initialization stratum and the negative
+  controls (additional analyses, not current tables) were run, but only their per-sample
+  metrics are released (`results/three_run_endpoint.csv`,
+  `results/val_main_per_sample.csv`, `results/val_order1_per_sample.csv`,
+  `results/val_order2_per_sample.csv`, `results/repeats_per_sample.csv`,
+  `results/init_repeats_per_sample.csv`, `results/negative_control_init_per_sample.csv`).
 - The blind-window width ablations (window 30 m and 100 m) and one seed-reproduction run were also
   carried out; no row of the manuscript reports them and their weights are not published.
 
@@ -54,10 +56,10 @@ Re-export: `code/evaluation/export_adapointr_test.py` (test) or
 
 | 文件 | 方法 | 被选中检查点的轮次 | 论文中的位置 |
 |---|---|---|---|
-| `masked_main_e179.pt` | AdaPoinTr，盲区掩码监督 | 179 | 表 4 `adapointr_masked` 行；点云在 `predictions/*/pred_adapointr_masked/` |
-| `full_region_main_e169.pt` | AdaPoinTr，全区域监督 | 169 | 表 4 `adapointr_full` 行；点云在 `predictions/*/pred_adapointr_full/` |
-| `pcn_main_e250.pt` | PCN | 243 | 表 4 `pcn` 行；点云在 `predictions/*/pred_pcn/` |
-| `pointr_main_e250.pt` | PoinTr | 250 | 表 4 `pointr` 行；点云在 `predictions/*/pred_pointr/` |
+| `masked_main_e179.pt` | AdaPoinTr，盲区掩码监督 | 179 | 表 3 `adapointr_masked` 行；点云在 `predictions/*/pred_adapointr_masked/` |
+| `full_region_main_e169.pt` | AdaPoinTr，全区域监督 | 169 | 表 3 `adapointr_full` 行；点云在 `predictions/*/pred_adapointr_full/` |
+| `pcn_main_e250.pt` | PCN | 243 | 表 3 `pcn` 行；点云在 `predictions/*/pred_pcn/` |
+| `pointr_main_e250.pt` | PoinTr | 250 | 表 3 `pointr` 行；点云在 `predictions/*/pred_pointr/` |
 
 四份资产附一份 SHA-256 清单，下载后用 `sha256sum -c SHA256SUMS_checkpoints.txt` 核验。
 
@@ -68,9 +70,11 @@ Re-export: `code/evaluation/export_adapointr_test.py` (test) or
 
 ### 未以权重形式发布
 
-- 顺序重复（表 7–表 8）、初始化维度与阴性对照（§4.5）均已运行，但只发布**逐样本指标**：
-  `results/repeats_per_sample.csv`、`results/init_repeats_per_sample.csv`、
-  `results/negative_control_init_per_sample.csv`。
+- 当前表 6 背后的三次验证集运行、初始化维度与阴性对照（附加分析，不属于当前表格）均已运行，
+  但只发布**逐样本指标**：`results/three_run_endpoint.csv`、
+  `results/val_main_per_sample.csv`、`results/val_order1_per_sample.csv`、
+  `results/val_order2_per_sample.csv`、`results/repeats_per_sample.csv`、
+  `results/init_repeats_per_sample.csv`、`results/negative_control_init_per_sample.csv`。
 - 盲窗宽度消融（窗宽 30 m 与 100 m）与一次种子复现运行也已执行；论文没有任何一行报告它们，
   其权重不发布。
 
