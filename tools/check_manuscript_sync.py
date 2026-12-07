@@ -23,6 +23,7 @@ RES = ROOT / "results"
 GROUPS = {"dataset": [], "table 3": [], "table 4": [], "table 5": [],
           "table 6": [], "sampling": []}
 FAILURES = []
+TABLE5_ROW_RESULTS = []
 
 
 def check(group, name, cond, detail=""):
@@ -35,6 +36,14 @@ def check(group, name, cond, detail=""):
 
 def r3(x):
     return "%+.3f" % float(x)
+
+
+def check_display(group, name, value, paper, signed=False):
+    """Check a value against its manuscript display string."""
+    raw = float(value)
+    displayed = ("%+.3f" if signed else "%.3f") % raw
+    ok = displayed == paper if signed else abs(raw - float(paper)) < 0.001
+    return check(group, name, ok, "got %s expected %s" % (displayed, paper))
 
 
 def main():
@@ -78,10 +87,8 @@ def main():
     boot = boot.set_index("cell")
     id_vfield = float(boot.loc["A_Vfield_full", "e_id_mean"])
     id_vref = float(boot.loc["B_ref_full", "e_id_mean"])
-    check("table 3", "ID-1024 V_field 1.757", abs(id_vfield - 1.757) < 0.001,
-          "got %.6f" % id_vfield)
-    check("table 3", "ID-1024 V_ref 1.469", r3(id_vref) == "+1.469",
-          "got %.6f" % id_vref)
+    check_display("table 3", "ID-1024 V_field", id_vfield, "1.757")
+    check_display("table 3", "ID-1024 V_ref", id_vref, "1.469")
     base = pd.read_csv(RES / "test_id1024_masked_common_per_sample.csv", encoding="utf-8-sig")
     check("table 3", "ID-1024 baseline 150 rows / 50 cavities",
           len(base) == 150 and base["cav"].nunique() == 50,
@@ -112,13 +119,50 @@ def main():
     # ---------------------------------------------------------------- table 5
     nine = pd.read_csv(RES / "nine_config_summary.csv", encoding="utf-8-sig")
     check("table 5", "nine configurations", len(nine) == 9, "got %d" % len(nine))
-    g1 = nine[nine["cfg"].isin(["G1_500x72_max", "G1_500x72_p95"])]
-    for _, row in g1.iterrows():
-        check("table 5", "%s delta" % row["cfg"],
-              r3(row["diff_common"]) == "+1.115", r3(row["diff_common"]))
-        check("table 5", "%s CI" % row["cfg"],
-              r3(row["ci_lo"]) == "+0.889" and r3(row["ci_hi"]) == "+1.366",
-              "[%s, %s]" % (r3(row["ci_lo"]), r3(row["ci_hi"])))
+
+    # Every row displayed in manuscript Table 5, in manuscript order. The p95
+    # rows remain in the source CSV but are not additional displayed rows.
+    displayed_rows = [
+        ("G1_500x72_max", "155.6", "0.170", "1.285", "+1.115",
+         "+0.889", "+1.366", 50, 50),
+        ("G1_500x72_mean", "155.6", "0.158", "1.165", "+1.007",
+         "+0.829", "+1.194", 50, 50),
+        ("G2_250x36_max", "105.8", "0.453", "2.412", "+1.960",
+         "+1.521", "+2.431", 48, 50),
+        ("G2_250x36_mean", "105.8", "0.234", "1.132", "+0.899",
+         "+0.723", "+1.082", 48, 50),
+        ("G3_1000x144_max", "203.7", "0.192", "1.343", "+1.150",
+         "+0.918", "+1.430", 50, 50),
+        ("G3_1000x144_mean", "203.7", "0.191", "1.355", "+1.164",
+         "+0.930", "+1.441", 50, 50),
+    ]
+    for (cfg, n_common, e_id, e_bm, diff, ci_lo, ci_hi,
+         cav_pos, cav_n) in displayed_rows:
+        rows = nine[nine["cfg"] == cfg]
+        if len(rows) != 1:
+            check("table 5", "%s displayed row" % cfg, False,
+                  "matching rows=%d" % len(rows))
+            TABLE5_ROW_RESULTS.append(False)
+            continue
+        row = rows.iloc[0]
+        failures_before = len(FAILURES)
+        check("table 5", "%s N_common" % cfg,
+              ("%.1f" % float(row["N_common"])) == n_common,
+              "got %.6f expected %s" % (row["N_common"], n_common))
+        check_display("table 5", "%s E_id_common" % cfg,
+                      row["E_id_common"], e_id)
+        check_display("table 5", "%s E_bm_common" % cfg,
+                      row["E_bm_common"], e_bm)
+        check_display("table 5", "%s diff_common" % cfg,
+                      row["diff_common"], diff, signed=True)
+        check_display("table 5", "%s ci_lo" % cfg, row["ci_lo"], ci_lo, signed=True)
+        check_display("table 5", "%s ci_hi" % cfg, row["ci_hi"], ci_hi, signed=True)
+        check("table 5", "%s same-direction" % cfg,
+              int(row["cav_pos"]) == cav_pos and int(row["cav_n"]) == cav_n,
+              "got %d/%d expected %d/%d"
+              % (row["cav_pos"], row["cav_n"], cav_pos, cav_n))
+        TABLE5_ROW_RESULTS.append(len(FAILURES) == failures_before)
+
     for grid in ["500x72", "250x36", "1000x144"]:
         mx = nine[(nine["grid"] == grid) & (nine["op"] == "max")]
         p95 = nine[(nine["grid"] == grid) & (nine["op"] == "p95")]
@@ -171,6 +215,8 @@ def main():
         ok = all(GROUPS[group]) and bool(GROUPS[group])
         label = "sampling reproducibility" if group == "sampling" else group + " checks"
         print("%s: %s" % (label, "passed" if ok else "FAILED"))
+    print("table 5 displayed rows: %d/%d"
+          % (sum(TABLE5_ROW_RESULTS), len(displayed_rows)))
     if FAILURES:
         print("\nfailures:")
         for f in FAILURES:

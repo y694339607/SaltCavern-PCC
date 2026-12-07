@@ -36,8 +36,8 @@ tables are build-time inputs and are not part of the release (see `docs/DATASET.
 | Full-region supervision (`adapointr_full`, ep169) · 全区域配置 | `configs/adapointr_full_fixedinit.yaml` (`band_mask: false`); see `configs/adapointr_full_from_ckpt.yaml` for warm-start | `code/models/train_pilot.py` |
 | PoinTr | `configs/pointr.yaml` | `code/models/train_pilot.py` (includes the PoinTr compat unpack) |
 | PCN | argparse, no YAML | `code/baselines/pcn/train.py` (self-contained re-implementation, Chamfer/EMD CUDA extensions) |
-| Data-order repeats · 顺序重复 (additional) | `configs/adapointr_masked_fixedinit.yaml`, `configs/adapointr_full_fixedinit.yaml` | `code/models/train_pilot.py` |
-| Blind-window ablations w30/w100 · 窗口消融 (additional) | `configs/blindwindow_w30.yaml`, `configs/blindwindow_w100.yaml` | same entry; not reported in the manuscript (论文未报告) |
+| Data-order repeats · 顺序重复 (additional analyses) | `configs/adapointr_masked_fixedinit.yaml`, `configs/adapointr_full_fixedinit.yaml` | `code/models/train_pilot.py` |
+| Blind-window ablations w30/w100 · 窗口消融 (additional analyses) | `configs/blindwindow_w30.yaml`, `configs/blindwindow_w100.yaml` | same entry; not reported in the manuscript (论文未报告) |
 
 Own components · 自有组件: `code/models/paired_data/` (paired dataset and transforms),
 `code/models/losses/adapt_modules.py` (masked two-sided reconstruction term),
@@ -59,9 +59,9 @@ Own components · 自有组件: `code/models/paired_data/` (paired dataset and t
 | CD₁ (per sample, summary, coordinate sensitivity, re-mapped pairing) | `code/evaluation/val_cd1.py` / `test_cd1.py` |
 | Volume / N_slice (fixed closure pipeline) · 体积 / N_slice | `val_volume.py` (built on `volume_pipeline.py`) / `test_volume.py` |
 | Common support (zero-flip slice pairing) · 共同支撑 | `val_common_support.py` / `test_common_support.py` |
-| Local surface (k = 17 PCA normal / curvature / spread) · 局部表面 (additional) | `val_surface.py` / `test_surface.py` |
-| Per-cell CD (10×12×3 atlas) · 逐格 CD (additional) | `cell_cd.py`, `code/evaluation/cell_atlas.py` |
-| Sparsity / density · 稀疏/密度 (additional) | `sparse_density.py` |
+| Local surface (k = 17 PCA normal / curvature / spread) · 局部表面 (additional analyses) | `val_surface.py` / `test_surface.py` |
+| Per-cell CD (10×12×3 atlas) · 逐格 CD (additional analyses) | `cell_cd.py`, `code/evaluation/cell_atlas.py` |
+| Sparsity / density · 稀疏/密度 (additional analyses) | `sparse_density.py` |
 | Band occupancy statistics (§3.4, median in-band share 0.0027) · 盲区带观测统计 | `code/evaluation/band_occupancy_stats.py` |
 | Per-level and fidelity (training-monitor frame) · 逐层/保真 | `per_level_eval.py`, `fidelity_eval.py`, `eval_masked.py` |
 
@@ -76,11 +76,11 @@ Per-sample and summary results are in `results/`; the file-to-table mapping is i
 | Final 2×2 main endpoint (Table 4; Table 5 default row) · 最终 2×2 主终点 | `code/stats/test_2x2_bootstrap.py` (seed 20261114; inputs `results/test_2x2_per_sample.csv`; summary `results/test_2x2_summary_bootstrap.csv`) |
 | Nine grid–operator combinations (Table 5) · 九配置 | parameterised loop in `identity_common_support.py`; inputs in the data release; summary `results/nine_config_summary.csv` (G2/G3 seed 20261103) |
 | Three-run endpoint (Table 6) · 三次运行主终点 | from the three `common_support_val_*` scripts; results in `results/three_run_endpoint.csv` (seed 20261103) |
-| Masked vs full-region pairing (additional, old Table 7) · 监督配对（附加） | `code/stats/repeats_eval.py`, `repeats_stats.py` |
-| Initialization stratum (additional, §4.5) · 初始化维度（附加） | `code/stats/init_eval.py`, `init_stats.py`, `init_fingerprint.py`; results in `results/init_summary.csv` |
-| Negative controls (additional, §4.5) · 阴性对照（附加） | `code/stats/negative_control_eval.py`; clouds on request |
-| Masked vs full-region CD₁ pairing (additional, §4.3) · 监督配置 CD₁ 配对（附加） | `code/stats/supervision_configs_cd1.py` |
-| Observational-density stratification (additional, §4.4) · 观测密度分层（附加） | results `results/density_strata_test.csv`, `density_strata_val_repeats.csv`; input `results/slice_azimuth_counts.csv` |
+| Masked vs full-region pairing (additional analyses) · 监督配对（附加分析） | `code/stats/repeats_eval.py`, `repeats_stats.py` |
+| Initialization stratum (additional analyses) · 初始化维度（附加分析） | `code/stats/init_eval.py`, `init_stats.py`, `init_fingerprint.py`; results in `results/init_summary.csv` |
+| Negative controls (additional analyses) · 阴性对照（附加分析） | `code/stats/negative_control_eval.py`; clouds on request |
+| Masked vs full-region CD₁ pairing (additional analyses) · 监督配置 CD₁ 配对（附加分析） | `code/stats/supervision_configs_cd1.py` |
+| Observational-density stratification (additional analyses) · 观测密度分层（附加分析） | results `results/density_strata_test.csv`, `density_strata_val_repeats.csv`; input `results/slice_azimuth_counts.csv` |
 
 Cavity-level cluster bootstrap (10 000 resamples, 95 % percentile), exact Wilcoxon
 signed-rank and sign tests are implemented in the stats scripts above. The final 2×2

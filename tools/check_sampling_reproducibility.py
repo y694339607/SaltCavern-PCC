@@ -10,16 +10,16 @@ tier through the public sampling code:
     -> permutation(8192)[:1024]
 
 This tool verifies the reconstruction, not the existence of an index file.
-It checks:
-  * two independent reconstructions for the same (cavity, tier) are identical;
-  * exactly 1024 indices, no duplicates, all in [0, 8191];
+It checks all 1500 (cavity, tier) rows in data/splits/samples.csv in memory:
+  * two independent reconstructions for every sample are identical;
+  * every reconstruction has exactly 1024 unique indices in [0, 8191];
+  * every reconstruction agrees with code/stats/common_support_test.py;
   * the bundled example cloud examples/partial/cav_021_L0.npy can be indexed
     into a (1024, 3) cloud;
-  * the reconstruction agrees with the implementation in
-    code/stats/common_support_test.py;
   * code/baselines/identity_sampling.py keeps the same seed, spawn key and
     permutation protocol.
 """
+import csv
 import importlib.util
 import re
 import sys
@@ -28,6 +28,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
+SAMPLES = ROOT / "data" / "splits" / "samples.csv"
 EXAMPLE = ROOT / "examples" / "partial" / "cav_021_L0.npy"
 COMMON = ROOT / "code" / "stats" / "common_support_test.py"
 IDENTITY = ROOT / "code" / "baselines" / "identity_sampling.py"
@@ -61,34 +62,69 @@ def main():
         if not cond:
             failures.append(name)
 
-    idx1 = make_indices(21, 0)
-    idx2 = make_indices(21, 0)
-    check("two reconstructions identical", np.array_equal(idx1, idx2))
-    check("index count is 1024", len(idx1) == N_INPUT, "got %d" % len(idx1))
-    check("indices unique", len(np.unique(idx1)) == N_INPUT,
-          "unique=%d" % len(np.unique(idx1)))
-    check("indices in [0, 8191]", int(idx1.min()) >= 0 and int(idx1.max()) < N_STORED,
-          "min=%d max=%d" % (idx1.min(), idx1.max()))
+    with SAMPLES.open(encoding="utf-8-sig", newline="") as handle:
+        samples = list(csv.DictReader(handle))
+    sample_keys = [(int(row["num"]), int(row["level"])) for row in samples]
+    print("  sample rows: %d" % len(samples))
+    check("sample row count is 1500", len(samples) == 1500,
+          "got %d" % len(samples))
+    check("sample keys are unique", len(set(sample_keys)) == len(sample_keys),
+          "unique=%d total=%d" % (len(set(sample_keys)), len(sample_keys)))
+    cavity_nums = {num for num, _ in sample_keys}
+    check("500 cavities with tiers 0/1/2",
+          cavity_nums == set(range(500))
+          and all(sorted(level for n, level in sample_keys if n == num) == [0, 1, 2]
+                  for num in cavity_nums))
+
+    try:
+        mod = load_common_module()
+    except Exception as exc:  # pragma: no cover - diagnostic path
+        mod = None
+        failures.append("common_support_test import")
+        print("  [FAIL] common_support_test import: %s" % exc)
+
+    deterministic = 0
+    valid_indices = 0
+    common_matches = 0
+    example_idx = None
+    for num, level in sample_keys:
+        idx1 = make_indices(num, level)
+        idx2 = make_indices(num, level)
+        deterministic += int(np.array_equal(idx1, idx2))
+        valid_indices += int(
+            len(idx1) == N_INPUT
+            and len(np.unique(idx1)) == N_INPUT
+            and int(idx1.min()) >= 0 and int(idx1.max()) < N_STORED)
+        if mod is not None:
+            ref = mod.rng_down(num, level).permutation(N_STORED)[:N_INPUT]
+            common_matches += int(np.array_equal(idx1, ref))
+        if (num, level) == (21, 0):
+            example_idx = idx1
+
+    print("  two reconstructions identical: %d/1500" % deterministic)
+    print("  index count, uniqueness and range: %d/1500" % valid_indices)
+    print("  common_support_test.rng_down matches: %d/1500" % common_matches)
+    check("all 1500 reconstructions deterministic", deterministic == 1500,
+          "got %d/1500" % deterministic)
+    check("all 1500 index sets valid", valid_indices == 1500,
+          "got %d/1500" % valid_indices)
+    check("all 1500 common-support reconstructions match", common_matches == 1500,
+          "got %d/1500" % common_matches)
 
     if not EXAMPLE.exists():
         failures.append("example cloud missing")
         print("  [FAIL] example cloud missing: %s" % EXAMPLE)
+    elif example_idx is None:
+        failures.append("example sample missing from samples.csv")
+        print("  [FAIL] example sample (21, 0) missing from %s" % SAMPLES)
     else:
         cloud = np.load(EXAMPLE)
         check("example cloud shape (8192, 3)", cloud.shape == (N_STORED, 3),
               "got %s" % (cloud.shape,))
-        sub = cloud[idx1]
+        sub = cloud[example_idx]
         check("indexed cloud shape (1024, 3)", sub.shape == (N_INPUT, 3),
               "got %s" % (sub.shape,))
         check("indexed cloud finite", bool(np.isfinite(sub).all()))
-
-    try:
-        mod = load_common_module()
-        ref = mod.rng_down(21, 0).permutation(N_STORED)[:N_INPUT]
-        check("common_support_test.rng_down matches", np.array_equal(idx1, ref))
-    except Exception as exc:  # pragma: no cover - diagnostic path
-        failures.append("common_support_test import/compare")
-        print("  [FAIL] common_support_test.rng_down: %s" % exc)
 
     src = IDENTITY.read_text(encoding="utf-8")
     check("identity_sampling MASTER_SEED", bool(re.search(

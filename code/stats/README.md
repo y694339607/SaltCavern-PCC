@@ -21,9 +21,9 @@ in-cell maximum radius, >= 3 valid azimuth cells, >= 10 integrable slices,
 trapezoid over slice centres) and the ID-1024 draw
 `Philox(SeedSequence(20260921, spawn_key=[cavity, level, 2])).permutation(8192)[:1024]`.
 
-## Other scripts
+## Additional analyses
 
-- `repeats_eval.py`, `repeats_stats.py` — masked vs full-region supervision, fixed-initialization repeats (Table 7).
-- `init_eval.py`, `init_stats.py`, `init_fingerprint.py` — initialization stratum (Section 4.5).
-- `negative_control_eval.py` — negative controls and initialization summary (Section 4.5).
-- `supervision_configs_cd1.py` — paired CD1 differences of the two supervision configurations (Section 4.3).
+- `repeats_eval.py`, `repeats_stats.py` — masked vs full-region supervision, fixed-initialization repeats.
+- `init_eval.py`, `init_stats.py`, `init_fingerprint.py` — initialization stratum.
+- `negative_control_eval.py` — negative controls and initialization summary.
+- `supervision_configs_cd1.py` — paired CD1 differences of the two supervision configurations.
