@@ -6,12 +6,12 @@
 
 ### Released weights (GitHub Release `data-v1.0`)
 
-| File | Arm | Selected epoch | Role in the manuscript |
-|---|---|---|---|
-| `masked_main_e179.pt` | AdaPoinTr, blind-zone masked supervision | 179 | Table 3 row `adapointr_masked`; clouds in `predictions/*/pred_adapointr_masked/` |
-| `full_region_main_e169.pt` | AdaPoinTr, full-region supervision | 169 | Table 3 row `adapointr_full`; clouds in `predictions/*/pred_adapointr_full/` |
-| `pcn_main_e250.pt` | PCN | 243 | Table 3 row `pcn`; clouds in `predictions/*/pred_pcn/` |
-| `pointr_main_e250.pt` | PoinTr | 250 | Table 3 row `pointr`; clouds in `predictions/*/pred_pointr/` |
+| File | Arm | Selected epoch |
+|---|---|---|
+| `masked_main_e179.pt` | AdaPoinTr, blind-zone masked supervision | 179 |
+| `full_region_main_e169.pt` | AdaPoinTr, full-region supervision | 169 |
+| `pcn_main_e250.pt` | PCN | 243 |
+| `pointr_main_e250.pt` | PoinTr | 250 |
 
 A SHA-256 list accompanies the four assets; verify a download with
 `sha256sum -c SHA256SUMS_checkpoints.txt`.
@@ -54,12 +54,12 @@ Re-export: `code/evaluation/export_adapointr_test.py` (test) or
 
 ### 已发布的权重（GitHub Release `data-v1.0`）
 
-| 文件 | 方法 | 被选中检查点的轮次 | 论文中的位置 |
-|---|---|---|---|
-| `masked_main_e179.pt` | AdaPoinTr，盲区掩码监督 | 179 | 表 3 `adapointr_masked` 行；点云在 `predictions/*/pred_adapointr_masked/` |
-| `full_region_main_e169.pt` | AdaPoinTr，全区域监督 | 169 | 表 3 `adapointr_full` 行；点云在 `predictions/*/pred_adapointr_full/` |
-| `pcn_main_e250.pt` | PCN | 243 | 表 3 `pcn` 行；点云在 `predictions/*/pred_pcn/` |
-| `pointr_main_e250.pt` | PoinTr | 250 | 表 3 `pointr` 行；点云在 `predictions/*/pred_pointr/` |
+| 文件 | 方法 | 被选中检查点的轮次 |
+|---|---|---|
+| `masked_main_e179.pt` | AdaPoinTr，盲区掩码监督 | 179 |
+| `full_region_main_e169.pt` | AdaPoinTr，全区域监督 | 169 |
+| `pcn_main_e250.pt` | PCN | 243 |
+| `pointr_main_e250.pt` | PoinTr | 250 |
 
 四份资产附一份 SHA-256 清单，下载后用 `sha256sum -c SHA256SUMS_checkpoints.txt` 核验。
 
