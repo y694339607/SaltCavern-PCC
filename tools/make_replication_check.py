@@ -10,6 +10,7 @@ No number is typed in by hand: the recomputed column is read from the per-sample
 archives, and the paper column is the manuscript display value.
 """
 import hashlib
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -18,6 +19,10 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results"
 OUT = RES / "replication_check.csv"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools.manuscript_display import DISPLAY_EXCEPTIONS, evaluate_display
 
 
 def sha12(path):
@@ -41,16 +46,17 @@ def main():
     cav = d.groupby(per["cav"]).mean()
 
     rows = []
+    display_failures = []
 
     def add(check_id, kind, cell, reference, support, metric, recomputed, paper,
             match, ci_lo="", ci_hi="", n_pos="", n_neg="", bootstrap="", seed="",
-            code="", note=""):
+            code="", note="", display_exception=False):
         rows.append(dict(
             check_id=check_id, kind=kind, cell=cell, reference=reference,
             support=support, metric=metric, recomputed=recomputed, paper=paper,
-            rounded_match=bool(match), ci_lo=ci_lo, ci_hi=ci_hi,
-            n_pos=n_pos, n_neg=n_neg, bootstrap_n=bootstrap, seed=seed,
-            code_version=code, note=note,
+            rounded_match=bool(match), display_exception=bool(display_exception),
+            ci_lo=ci_lo, ci_hi=ci_hi, n_pos=n_pos, n_neg=n_neg,
+            bootstrap_n=bootstrap, seed=seed, code_version=code, note=note,
         ))
 
     # Mean / slice checks against the archived per-sample file.
@@ -85,20 +91,28 @@ def main():
     # Table 3 ID-1024 full-support references.
     a = boot[boot["cell"] == "A_Vfield_full"].iloc[0]
     b = boot[boot["cell"] == "B_ref_full"].iloc[0]
+    id_display = evaluate_display(
+        "table3_id1024_vfield", float(a["e_id_mean"]), "1.757")
+    if not id_display.ok:
+        display_failures.append("table3_id1024_vfield")
     add("table3_id1024_vfield", "table3_check", "ID-1024", "V_field", "full",
         "E_id1024_pct", float(a["e_id_mean"]), "1.757",
-        f"{float(a['e_id_mean']):.3f}" == "1.757", code=code_2x2,
-        note="paper Table 3")
+        id_display.rounded_match, code=code_2x2, note=id_display.note,
+        display_exception=id_display.display_exception)
     add("table3_id1024_vref", "table3_check", "ID-1024", "V_ref", "full",
         "E_id1024_pct", float(b["e_id_mean"]), "1.469",
         f"{float(b['e_id_mean']):.3f}" == "1.469", code=code_2x2,
         note="paper Table 3")
 
     g3 = nine[nine["cfg"] == "G3_1000x144_max"].iloc[0]
+    g3_display = evaluate_display(
+        "table5_g3_1000x144_max_masked", float(g3["E_bm_common"]), "1.343")
+    if not g3_display.ok:
+        display_failures.append("table5_g3_1000x144_max_masked")
     add("table5_g3_1000x144_max_masked", "table5_check", "G3_1000x144_max",
         "V_ref", "common", "E_masked_pct", float(g3["E_bm_common"]), "1.343",
-        f"{float(g3['E_bm_common']):.3f}" == "1.343", code=code_common,
-        note="paper Table 5")
+        g3_display.rounded_match, code=code_common, note=g3_display.note,
+        display_exception=g3_display.display_exception)
 
     # Three validation endpoints (paper Table 6).
     paper_val = {
@@ -121,11 +135,16 @@ def main():
 
     out = pd.DataFrame(rows)
     out.to_csv(OUT, index=False, encoding="utf-8-sig")
-    display_ids = {"table3_id1024_vfield", "table5_g3_1000x144_max_masked"}
-    bad = out[~out["rounded_match"] & ~out["check_id"].isin(display_ids)]
-    print(out[["check_id", "recomputed", "paper", "rounded_match"]].to_string(index=False))
+    marked = set(out.loc[out["display_exception"], "check_id"])
+    if marked != set(DISPLAY_EXCEPTIONS):
+        display_failures.append("display exception registry")
+    bad = out[~out["rounded_match"] & ~out["display_exception"]]
+    print(out[["check_id", "recomputed", "paper", "rounded_match",
+               "display_exception"]].to_string(index=False))
     print("replication_check.csv rows=%d, unexpected mismatches=%d" % (len(out), len(bad)))
-    if len(bad):
+    if display_failures:
+        print("display validation failures: %s" % sorted(display_failures))
+    if len(bad) or display_failures:
         raise SystemExit(1)
 
 

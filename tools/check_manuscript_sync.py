@@ -19,6 +19,10 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools.manuscript_display import evaluate_display
 
 GROUPS = {"dataset": [], "table 3": [], "table 4": [], "table 5": [],
           "table 6": [], "sampling": []}
@@ -38,12 +42,10 @@ def r3(x):
     return "%+.3f" % float(x)
 
 
-def check_display(group, name, value, paper, signed=False):
+def check_display(group, name, value, paper, signed=False, check_id=None):
     """Check a value against its manuscript display string."""
-    raw = float(value)
-    displayed = ("%+.3f" if signed else "%.3f") % raw
-    ok = displayed == paper if signed else abs(raw - float(paper)) < 0.001
-    return check(group, name, ok, "got %s expected %s" % (displayed, paper))
+    result = evaluate_display(check_id or name, value, paper, signed=signed)
+    return check(group, name, result.ok, result.detail)
 
 
 def main():
@@ -72,14 +74,12 @@ def main():
                     "B3": 4.695, "PoinTr": 7.821, "B2": 8.668}
     vf = (t3.groupby("method")["err_field_abs"].mean() * 100)
     for m, expected in paper_vfield.items():
-        check("table 3", "V_field %s" % m, abs(float(vf[m]) - expected) < 5e-4,
-              "got %.6f expected %.3f" % (vf[m], expected))
+        check_display("table 3", "V_field %s" % m, vf[m], "%.3f" % expected)
     paper_vref = {"B1": 0.635, "BM": 1.889, "E2": 2.322, "PCN": 2.844,
                   "B3": 6.081, "PoinTr": 8.814, "B2": 9.836}
     vr = (t3.groupby("method")["err_ref_abs"].mean() * 100)
     for m, expected in paper_vref.items():
-        check("table 3", "V_ref %s" % m, abs(float(vr[m]) - expected) < 5e-4,
-              "got %.6f expected %.3f" % (vr[m], expected))
+        check_display("table 3", "V_ref %s" % m, vr[m], "%.3f" % expected)
     check("table 3", "no missing volume errors",
           bool(t3[["err_field_abs", "err_ref_abs"]].notna().all().all()))
 
@@ -87,7 +87,8 @@ def main():
     boot = boot.set_index("cell")
     id_vfield = float(boot.loc["A_Vfield_full", "e_id_mean"])
     id_vref = float(boot.loc["B_ref_full", "e_id_mean"])
-    check_display("table 3", "ID-1024 V_field", id_vfield, "1.757")
+    check_display("table 3", "ID-1024 V_field", id_vfield, "1.757",
+                  check_id="table3_id1024_vfield")
     check_display("table 3", "ID-1024 V_ref", id_vref, "1.469")
     base = pd.read_csv(RES / "test_id1024_masked_common_per_sample.csv", encoding="utf-8-sig")
     check("table 3", "ID-1024 baseline 150 rows / 50 cavities",
@@ -152,7 +153,9 @@ def main():
         check_display("table 5", "%s E_id_common" % cfg,
                       row["E_id_common"], e_id)
         check_display("table 5", "%s E_bm_common" % cfg,
-                      row["E_bm_common"], e_bm)
+                      row["E_bm_common"], e_bm,
+                      check_id=("table5_g3_1000x144_max_masked"
+                                if cfg == "G3_1000x144_max" else None))
         check_display("table 5", "%s diff_common" % cfg,
                       row["diff_common"], diff, signed=True)
         check_display("table 5", "%s ci_lo" % cfg, row["ci_lo"], ci_lo, signed=True)
