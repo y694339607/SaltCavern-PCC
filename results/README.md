@@ -17,7 +17,6 @@ Per-sample and summary results.
 | `nine_config_summary.csv` / `nine_config_per_sample.csv` | nine grid–operator combinations |
 | `three_run_endpoint.csv` | cavity-level endpoint of the three validation runs |
 | `val_main_per_sample.csv`, `val_order1_per_sample.csv`, `val_order2_per_sample.csv` | masked configuration across the three validation runs |
-| `replication_check.csv` | manuscript value vs recomputed value, CI, signs, bootstrap settings, code hash |
 | `repeats_per_sample.csv` | both configurations × two data-order repeats (600 rows) |
 | `negative_control_summary.csv` / `negative_control_init_per_sample.csv` | three negative controls |
 | `init_summary.csv` / `init_repeats_per_sample.csv` | initialization stratum (900 rows) |
@@ -52,7 +51,6 @@ and the three validation endpoints use seed 20261103.
 | `nine_config_summary.csv` / `nine_config_per_sample.csv` | 九种网格—算子组合 |
 | `three_run_endpoint.csv` | 三次验证集运行的腔级终点 |
 | `val_main_per_sample.csv`、`val_order1_per_sample.csv`、`val_order2_per_sample.csv` | 掩码配置在三次验证集运行中的结果 |
-| `replication_check.csv` | 论文值 vs 重算值、区间、符号、bootstrap 设置与代码哈希 |
 | `repeats_per_sample.csv` | 两个配置 × 两次数据顺序重复（600 行） |
 | `negative_control_summary.csv` / `negative_control_init_per_sample.csv` | 三项阴性对照 |
 | `init_summary.csv` / `init_repeats_per_sample.csv` | 初始化维度（900 行） |

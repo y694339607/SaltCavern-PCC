@@ -4,10 +4,10 @@
 > “masked configuration − ID-1024”; intervals are cavity-level cluster bootstrap
 > (10 000 resamples, 95 % percentile). The main 2×2 endpoint uses seed **20261114**;
 > the nine-configuration G2/G3 rows and the three validation endpoints use seed
-> **20261103**. See `results/replication_check.csv` for the machine-readable check.
+> **20261103**.
 > 数值均为物理米制；差值为“掩码配置 − ID-1024”；区间为腔级聚类 bootstrap（10000 次，
 > 95% 百分位）。主 2×2 终点使用种子 **20261114**；九配置 G2/G3 行与三次验证集终点使用
-> 种子 **20261103**。逐项核对见 `results/replication_check.csv`。
+> 种子 **20261103**。
 
 ## Table 3 · 表 3 — Overall results · 总体结果
 

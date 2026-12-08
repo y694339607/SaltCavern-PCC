@@ -140,13 +140,7 @@ Most analysis scripts keep the original instance-side path root `/data`; adjust 
 
 ## Repository self-check
 
-python tools/check_repository.py verifies that every prediction directory, configuration and script
-referenced by the code and the documentation actually exists, and that all Python files parse.
-It exits non-zero on any mismatch.
-
-Two manuscript-sync tools complement it: `python tools/check_manuscript_sync.py` checks the
-current Table 3–6 numbers against `results/`; `python tools/check_sampling_reproducibility.py`
-checks the deterministic ID-1024 reconstruction.
+`python tools/check_sampling_reproducibility.py` checks the deterministic ID-1024 reconstruction.
 
 ## Reproducibility notes
 
