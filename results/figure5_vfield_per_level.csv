@@ -1,0 +1,25 @@
+method,level,vfield_mae_pct
+Cyl-NN,0,1.476504
+Cyl-NN,1,1.414724
+Cyl-NN,2,2.037766
+IDW,0,5.081016
+IDW,1,5.276418
+IDW,2,3.7286559999999995
+Periodic spline,0,8.69918
+Periodic spline,1,10.948404
+Periodic spline,2,6.35661
+PCN,0,2.426744
+PCN,1,1.924768
+PCN,2,2.525818
+PoinTr,0,7.638808
+PoinTr,1,7.081862
+PoinTr,2,8.742348
+AdaPoinTr (full-region),0,1.316228
+AdaPoinTr (full-region),1,1.948826
+AdaPoinTr (full-region),2,2.030586
+AdaPoinTr (masked),0,1.302982
+AdaPoinTr (masked),1,1.513838
+AdaPoinTr (masked),2,1.9451960000000001
+ID-1024,0,1.5397111377683286
+ID-1024,1,1.4954161684246725
+ID-1024,2,2.237106575512295

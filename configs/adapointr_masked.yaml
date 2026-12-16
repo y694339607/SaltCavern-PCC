@@ -27,7 +27,7 @@ train:
   num_workers: 0
   epochs_smoke: 20
   epochs_pilot: 50
-  epochs_full: 150
+  epochs_full: 250
   optimizer: AdamW
   lr: 1.0e-4
   weight_decay: 5.0e-4
