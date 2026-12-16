@@ -122,7 +122,7 @@ python code/stats/test_2x2_bootstrap.py          # 最终 2×2 终点（表 4）
 
 ```bibtex
 @misc{saltcavern_pcc_2026,
-  title  = {Paired benchmark and decoupled geometry--volume evaluation protocol for sonar-based salt-cavern point-cloud completion},
+  title  = {Paired benchmark and decoupled Geometry-Capacity evaluation protocol for sonar-based salt-cavern point-cloud completion},
   author = {SaltCavern-PCC authors},
   year   = {2026},
   note   = {Manuscript in preparation; code, data and weights: https://github.com/y694339607/SaltCavern-PCC/releases/tag/data-v1.0}

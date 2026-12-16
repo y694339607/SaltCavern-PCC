@@ -1,8 +1,8 @@
 # SaltCavern-PCC
 
-**Paired benchmark and decoupled geometry–volume evaluation protocol for sonar-based salt-cavern point-cloud completion**
+**Paired benchmark and decoupled Geometry-Capacity evaluation protocol for sonar-based salt-cavern point-cloud completion**
 
-Code accompanying the manuscript *Paired benchmark and decoupled geometry–volume evaluation protocol for sonar-based salt-cavern point-cloud completion* (manuscript in preparation).
+Code accompanying the manuscript *Paired benchmark and decoupled Geometry-Capacity evaluation protocol for sonar-based salt-cavern point-cloud completion* (manuscript in preparation).
 
 ---
 
@@ -163,7 +163,7 @@ per-sample files; paper-formal names:
 
 ```bibtex
 @misc{saltcavern_pcc_2026,
-  title  = {Paired benchmark and decoupled geometry--volume evaluation protocol for sonar-based salt-cavern point-cloud completion},
+  title  = {Paired benchmark and decoupled Geometry-Capacity evaluation protocol for sonar-based salt-cavern point-cloud completion},
   author = {SaltCavern-PCC authors},
   year   = {2026},
   note   = {Manuscript in preparation; code, data and weights: https://github.com/y694339607/SaltCavern-PCC/releases/tag/data-v1.0}

@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this repository, please cite it as below."
-title: "SaltCavern-PCC: paired benchmark and decoupled geometry–volume evaluation protocol for sonar-based salt-cavern point-cloud completion"
+title: "SaltCavern-PCC: paired benchmark and decoupled Geometry-Capacity evaluation protocol for sonar-based salt-cavern point-cloud completion"
 authors:
   - name: "SaltCavern-PCC authors"
 year: 2026
@@ -13,7 +13,7 @@ keywords:
   - salt cavern gas storage
   - sonar surveying
   - structured missingness
-  - decoupled geometry-volume evaluation
+  - decoupled geometry-capacity evaluation
   - benchmark stability
 abstract: >-
   Paired simulation benchmark (500 salt cavities x 3 observation-coverage tiers =
@@ -28,6 +28,6 @@ identifiers:
     description: "Data, predictions and checkpoint release"
 preferred-citation:
   type: article
-  title: "Paired benchmark and decoupled geometry–volume evaluation protocol for sonar-based salt-cavern point-cloud completion"
+  title: "Paired benchmark and decoupled Geometry-Capacity evaluation protocol for sonar-based salt-cavern point-cloud completion"
   year: 2026
   status: in-preparation
