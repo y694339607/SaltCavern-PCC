@@ -1,10 +1,5 @@
-# test_cd1.py — MT 测试集 CD1 坐标敏感性复算
-# 原坐标逐样本值取自 mt_long_table_recalc_orig.csv（已与原主表逐行零差异复现，不重算）；
-# 重标定坐标 z_new = 0.3048*z_old 同步作用于预测与真值，float64；
-# 最近邻实现与 mt_eval.py 固定实现一致（torch float64 分块精确最近邻）。
-# 统计：腔体聚类 bootstrap 10000 次（种子 20261017）；配对 Wilcoxon 报效应量、区间与 p 值；
-# 预注册配对仅 BM-B1、BM-E2；不得因结果跨零删除比较。
-# 用法：cd /data && python validate/test_predictions/code/test_cd1.py
+# Recompute test CD1 after vertical coordinate rescaling.
+# Retain preregistered pairs regardless of interval crossing.
 import numpy as np
 import pandas as pd
 import torch
@@ -12,8 +7,8 @@ from pathlib import Path
 from scipy import stats
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 ROOT = Path(_ROOT)
 WORK = ROOT / "validate/test_predictions"
@@ -102,7 +97,7 @@ print("saved test_CD1_分覆盖度.csv", flush=True)
 def pair_stats(a, b, col):
     da = out[out["method"] == a].set_index("i")[col]
     db = out[out["method"] == b].set_index("i")[col]
-    d = (da - db).loc[np.arange(150)].values  # 逐样本配对差 A - B
+    d = (da - db).loc[np.arange(150)].values
     cav = dfv["name"].values
     w = stats.wilcoxon(d)
     rng = np.random.default_rng(SEED)

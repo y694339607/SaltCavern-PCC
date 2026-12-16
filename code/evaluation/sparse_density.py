@@ -1,16 +1,13 @@
-# sparse_density.py — 稀疏区覆盖度/点密度变异系数（术语表 固定定义）
-# 稀疏区覆盖度：500×72 (z,θ) 格架（锚定同体积网格）；观测点数 <19 的格为稀疏格；
-# 覆盖度 = 含 ≥1 预测点的稀疏格占比。点密度变异系数 = 格内点数变异系数（500×72）。
-# 注意：术语表决议"暂停使用点密度变异系数定量结果"，本脚本照常计算并在输出标注该治理状态。
-# 论文锚点（[85]）：掩码配置稀疏区覆盖度比 Cyl-NN 低 5.3 个百分点（p=8.6e-17）。
+# Evaluate sparse-region coverage and point-density variation.
+# Treat point-density CV as diagnostic only.
 import sys
 from pathlib import Path
 import numpy as np
 import pandas as pd
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 ROOT = Path(_ROOT)
 WORK = ROOT / "validate/rescale_work"

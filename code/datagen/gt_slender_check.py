@@ -1,11 +1,4 @@
-"""gt_slender_check.py — v2 点云侧细长带统计（阶段四，standalone，纯标准库）
-
-用法：python gt_slender_check.py <数据集目录> [--out 汇总csv路径]
-
-输入：数据集根目录（递归查找 cav_*_L*.npy；按点数为 gt 取较大件，默认 gt=16384 点）
-口径：z 向 40 m 带，带内点 <20 记空带；r_eq = 带内点到带 xy 质心的 RMS 距离（等效半径）；
-      slender 阈值 2.0 m（物理坐标）。输出逐腔汇总 csv 并打印对照线。
-"""
+"""Detect slender ground-truth bands using fixed physical thresholds."""
 import argparse
 import ast
 import csv
@@ -21,13 +14,13 @@ GT_PTS = 16384
 
 
 def read_npy(path):
-    """极简 npy v1/v2 读取：<f4 二维数组，无 numpy 依赖。"""
+    """Read two-dimensional float32 NPY arrays without NumPy."""
     with open(path, "rb") as f:
         magic = f.read(6)
         if magic != b"\x93NUMPY":
             raise ValueError("非 npy 文件")
         major = f.read(1)[0]
-        f.read(1)  # minor
+        f.read(1)
         hlen = struct.unpack("<H", f.read(2))[0] if major == 1 else struct.unpack("<I", f.read(4))[0]
         hdr = ast.literal_eval(f.read(hlen).decode("latin1"))
         if hdr["descr"] not in ("<f4", "|f4", "f4") or hdr["fortran_order"]:
@@ -42,7 +35,7 @@ def read_npy(path):
 
 def per_cavity(path):
     pts, n = read_npy(path)
-    if n < GT_PTS:  # partial 件（8192）跳过，取同样本 gt 件
+    if n < GT_PTS:  # Use complete ground truth, not partial observations.
         return None
     zs = [p[2] for p in pts]
     zmin, zmax = min(zs), max(zs)
@@ -59,7 +52,7 @@ def per_cavity(path):
         cy = sum(p[1] for p in bp) / len(bp)
         r_eq = math.sqrt(sum((p[0]-cx)**2 + (p[1]-cy)**2 for p in bp) / len(bp))
         reqs.append(r_eq); slender.append(r_eq < SLENDER_M)
-    L = 0  # 自腔底（z 最小带）向上连续 slender
+    L = 0  # Continuous slender bands upward from the cavity floor (lowest-z band)
     for v in slender:
         if v:
             L += 1

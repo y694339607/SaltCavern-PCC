@@ -1,6 +1,5 @@
-# val_common_support.py — P1 验证集共同高度物理米制重算（逐式适配 test_common_support.py）
-# 固定口径：500×72 max 半径格；有效方位格 ≥3 插值；共同支撑 isfinite(A)&isfinite(B)&isfinite(REF)，
-# 无连续性要求；共同有限层 <10 → NaN；尺度不变性容差 1e-3。
+# Recompute validation common-support volume after vertical rescaling.
+# Common slices may be non-contiguous; require at least ten.
 import sys
 from itertools import combinations
 from pathlib import Path
@@ -8,8 +7,8 @@ import numpy as np
 import pandas as pd
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 ROOT = Path(_ROOT)
 WORK = ROOT / "validate/rescale_work"

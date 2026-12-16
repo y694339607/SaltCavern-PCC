@@ -1,5 +1,4 @@
-"""全矩阵终检：每个 radius.csv 应为 202 行（表头+201 格），全部数值有限且 <1e6 ft。
-输出 valid/bad/missing 三个清单。验收口径：valid 500, bad [], missing []。"""
+"""Validate profile dimensions, finite values, and expected coverage."""
 import csv, glob, os
 bad, have = [], set()
 for f in glob.glob("out_v2/cav_*.radius.csv"):

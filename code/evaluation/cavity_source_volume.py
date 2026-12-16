@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""从最终 500 份半径剖面复算轴对称腔体体积。"""
+"""Recompute axisymmetric cavity volumes from the final 500 radius profiles."""
 import os
 from pathlib import Path
 import io
@@ -25,7 +25,7 @@ with tarfile.open(SOURCE, "r:gz") as archive:
     for member in members:
         raw = archive.extractfile(member).read()
         profile = pd.read_csv(io.BytesIO(raw))
-        # 原始剖面的深度和半径均以 ft 存储，积分前转换为 m。
+        # Convert source depth and radius from feet to metres.
         z = profile.iloc[:, 0].to_numpy(dtype=np.float64) * 0.3048
         radius = profile.iloc[:, -1].to_numpy(dtype=np.float64) * 0.3048
         if len(z) != 201 or not np.all(np.isfinite(radius)):

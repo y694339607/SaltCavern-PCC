@@ -1,6 +1,4 @@
-"""V2 全量批量：Pool(6) 并行、按 .summary.csv 断点续跑。
-用法：SCC_WORK=/path/to/d34_batch python run_simulations.py
-（需在装有求解器调用的环境中运行；本脚本只负责批量调度与断点续跑）"""
+"""Run resumable simulation batches with six workers."""
 from multiprocessing import Pool
 import subprocess, os, glob, time
 def run_one(toml):

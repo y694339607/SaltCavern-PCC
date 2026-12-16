@@ -1,18 +1,15 @@
-# pcn_train.py
-# PCN 基线在 v2 数据集上的训练入口（接入修订版）。
-# 协议：250 epoch、batch 32、Adam lr 1e-4、StepLR(50, 0.7)、alpha 按 train_step 10k/20k/50k ramp、
-# 固定种子 20261015——轮数与种子同 E2/BM 对齐，其余保持复现版社区协议。
+# Train the PCN baseline with fixed protocol.
 import sys, time
 import torch
 from pathlib import Path
 from torch.utils.data import DataLoader
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 ROOT = Path(_ROOT)
-sys.path.insert(0, f'{_ROOT}/coding/pcn_baseline')   # 解包目录（阶段一按指南实际路径调整）
+sys.path.insert(0, f'{_ROOT}/coding/pcn_baseline')
 from models import PCN
 from dataset_pc import PCv2
 from pcn_loss import cd_l1, HAS_EXT

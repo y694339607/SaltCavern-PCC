@@ -1,22 +1,13 @@
 # -*- coding: utf-8 -*-
-"""重绘 fig_perturbation_quad.png（v2）
-变更：v1 的残差面板（场 − 控制剖面，mean −29.27 m）由近均匀径向比例因子（≈0.311，
- 标定的一部分）主导，易被误读为扰动误差。v2 将残差分解呈现：
-  (c) 逐行径向比 field/control（有效行）；
-  (d) 去除最小二乘比例后的非仿射残差直方图（真实几何扰动量级），
-      并注明原始单元格偏移统计（mean −29.27 m, σ 27.47 m，按 v1 有效格 r>0.5 口径）。
-新增披露：扰动场在每一网格行内沿 θ 恒定（cav_000 仅个别行有微小起伏），变化全部沿 z 向。
-数据源：radius500_v2.tar.gz（cav_000，interface 4）；
-independent_radius_field.tar.gz（train/gt_field/cav_000.npy）。无平滑。
-"""
+"""Compare perturbation fields, radial ratios, and non-affine residuals."""
 import io
 import tarfile
 import numpy as np
 import pandas as pd
 import matplotlib
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -30,7 +21,7 @@ with tarfile.open(f'{BASE}/source_archive/data/independent_radius_field.tar.gz')
     fld = np.load(io.BytesIO(t.extractfile('train/gt_field/cav_000.npy').read())).astype(np.float64)
 
 prof_r = ctrl['1353.9395833333335'].values          # interface 4
-depth = ctrl['z'].values                             # 行序 floor → top（depth 递减）
+depth = ctrl['z'].values                             # Rows run from floor to top (decreasing depth)
 row_med = np.median(fld, axis=1)
 
 vrow = prof_r > 0.5

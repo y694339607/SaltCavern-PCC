@@ -1,18 +1,13 @@
 # -*- coding: utf-8 -*-
-"""重绘 fig_perturbation_profile_compare.png（v2）
-变更：v1 (b) 竖直轮廓对比中扰动件因径向尺度差显得过小。v2 (b) 改为形状对比：
-两条剖面各除以自身最大半径后叠绘，直接展示形状保持一致（行级 Pearson r ≈ 1.0），
-并标注归一化偏差的最大绝对值；原始尺度差在 (a) 中按原值呈现（不做缩放）。
-数据源同 fig_perturbation_types.py。无平滑。
-"""
+"""Draw original and maximum-normalized perturbation profiles."""
 import io
 import tarfile
 import numpy as np
 import pandas as pd
 import matplotlib
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt

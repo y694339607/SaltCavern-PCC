@@ -1,6 +1,4 @@
-# export_pointr_test.py — test split export: PoinTr baseline
-# Predictions are written to $SCC_ROOT/validate/test_final/pred_pointr/ with per-file checks and a SHA256 list.
-# 用法：cd /data && python validate/test/export_pointr_test.py
+# Export PoinTr predictions for the test split.
 import hashlib
 import sys
 import time
@@ -11,8 +9,8 @@ import pandas as pd
 import torch
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 ROOT = Path(_ROOT)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'models'))

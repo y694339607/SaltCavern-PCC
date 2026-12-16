@@ -1,6 +1,4 @@
-# init_stats.py — MU/配对统计（会话执行版）
-# 输入：init_repeats_per_sample.csv（同目录）；输出：控制台打印 + init_summary.csv
-# 方法：腔体聚类 bootstrap（50 簇重抽样 20000 次），种子 20261031
+# Summarize paired initialization repeats with cavity bootstrap.
 import pandas as pd, numpy as np
 from scipy import stats
 from pathlib import Path

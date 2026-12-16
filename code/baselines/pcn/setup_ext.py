@@ -1,4 +1,4 @@
-# setup_ext.py — 编译 chamfer 扩展（实例本地 nvcc，无需外网）
+# Build the Chamfer extension using local nvcc.
 import torch
 from pathlib import Path
 mod = torch.utils.cpp_extension.load(

@@ -1,14 +1,13 @@
-# init_fingerprint.py —  4.2：任意初始化配对重复的初始化指纹核验
-# 判读：同初始化两配置（BM/E2）指纹必须一致；异初始化指纹必须不同；
-#       同初始化异 order_seed 两次构建指纹必须一致（order_seed 不改初始化）。
+# Verify initialization fingerprints across paired repeats.
+# Sampling order must not affect initialization.
 import argparse, hashlib, json, sys
 from pathlib import Path
 import numpy as np
 import torch
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 ROOT = Path(_ROOT)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'models'))
@@ -26,10 +25,10 @@ ap.add_argument("--arm", required=True)
 a = ap.parse_args()
 
 cfg = load_config(a.config)
-# 与 train_pilot.py L161-162 一致（先于任何模型构建与数据消耗）
+# Seed before model construction and data consumption.
 torch.manual_seed(a.seed)
 np.random.seed(a.seed % (2 ** 31))
-# 与 train_pilot.py L206 一致：数据顺序生成器先于模型构建创建
+# Create data-order generator before model construction.
 _g = torch.Generator().manual_seed(a.order_seed)
 
 model = build_model(cfg["model"], "vendor")

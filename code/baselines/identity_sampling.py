@@ -1,9 +1,5 @@
 # -*- coding: utf-8 -*-
-"""identity@1024 输入匹配复算、配对 bootstrap 与有符号误差分析。
-
-1024 点子集严格按 PairedDataset 的归档实现重建：
-SeedSequence(20260921, spawn_key=[腔号, 覆盖度, 2]) -> Philox -> permutation(8192)[:1024]。
-"""
+"""Evaluate input-matched identity sampling and paired errors."""
 from pathlib import Path
 import hashlib
 import io
@@ -16,8 +12,8 @@ import pandas as pd
 from scipy.spatial import cKDTree
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = ROOT / "source_archive/identity_reanalysis"
@@ -45,7 +41,7 @@ def sha256(path):
 
 
 def make_sample_rng(num, level):
-    # 与 paired_data.transforms.make_sample_rng 及 missing_synth.make_rng 一致。
+    # Match the shared deterministic sampling implementation.
     sq = np.random.SeedSequence(MASTER_SEED, spawn_key=[int(num), int(level), TAG_DOWN])
     return np.random.Generator(np.random.Philox(sq))
 
@@ -130,7 +126,7 @@ def recompute_1024(split, previous, index_arrays):
             obs1024 = obs[idx].astype(np.float64)
             assert obs.shape == (8192, 3) and obs1024.shape == (1024, 3)
             assert len(np.unique(idx)) == 1024 and idx.min() >= 0 and idx.max() < 8192
-            # 归一化—反归一化不改变 identity 所用的物理坐标子集。
+            # Normalization leaves physical identity coordinates unchanged.
             index_arrays[f"{split}_{stem}"] = idx
             zmin = float(gt[:, 2].min())
             zmax = float(gt[:, 2].max())
@@ -168,7 +164,7 @@ def recompute_1024(split, previous, index_arrays):
 
 
 def cluster_values(s, value):
-    # 总体先在腔体内对三个覆盖度取均值；分层时每腔一个样本。
+    # Average tiers within cavities before paired stratification.
     return s.groupby("cav")[value].mean().to_numpy(dtype=np.float64)
 
 

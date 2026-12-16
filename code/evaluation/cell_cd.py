@@ -1,7 +1,4 @@
-# cell_cd.py — 逐格对称 CD 物理米制重算（逐式adapted from cell_atlas.py）
-# 格架：z 按真值 z 范围归一 ×10 带；θ 12 扇区（π/6）；径向 3 层按真值半径三分位（q1,q2）。
-# 格内 sym CD = (mean 预测→真值 + mean 真值→预测)/2；双向都有点才计。
-# 附带：合并样本第 99 百分位截断值与底/顶带均值比（论文 [84] orig 锚：BM 1.28 / E2 1.83 / PCN 0.98）。
+# Compute symmetric CD within spatial cells.
 import sys
 from pathlib import Path
 import numpy as np
@@ -9,8 +6,8 @@ import pandas as pd
 from scipy.spatial import cKDTree
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 ROOT = Path(_ROOT)
 WORK = ROOT / "validate/rescale_work"
@@ -26,10 +23,10 @@ def scale_z(P):
     return Q
 
 def cell_sym_cd(P, G):
-    """返回 (10,12,3) 对称 CD 与有效格掩码；G 为真值。"""
+    """Return symmetric CD and valid masks for spatial cells."""
     tG = cKDTree(G); tP = cKDTree(P)
-    dg, _ = tG.query(P, k=1)   # 预测→真值
-    dp, _ = tP.query(G, k=1)   # 真值→预测
+    dg, _ = tG.query(P, k=1)
+    dp, _ = tP.query(G, k=1)
     zmin, zmax = float(G[:, 2].min()), float(G[:, 2].max())
     H = zmax - zmin
     xc, yc = float(G[:, 0].mean()), float(G[:, 1].mean())

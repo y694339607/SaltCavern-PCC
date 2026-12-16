@@ -1,12 +1,12 @@
-"""保真三指标评估（口径：W4续 §二.3/§六；数值安全：共同参考系平移后计算，避免大坐标浮点抵消）"""
+"""Evaluate fidelity metrics in a common coordinate frame."""
 import argparse, os
 import numpy as np
 import pandas as pd
 import torch
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 def to_dev(a, ref, device):
     return torch.from_numpy((a - ref).astype(np.float32)).to(device)
@@ -37,7 +37,7 @@ def main():
         d = np.load(os.path.join(args.dump, f))
         fine = d['fine'].astype(np.float64); gt = d['gt'].astype(np.float64)
         obs = np.load(os.path.join(args.root, args.split, 'partial', f'{stem}.npy')).astype(np.float64)
-        ref = obs.mean(axis=0)  # 共同参考系
+        ref = obs.mean(axis=0)
         o2f = float(nn_dist(obs, fine, ref, device).mean())
         f2o = float(nn_dist(fine, obs, ref, device).mean())
         zmax = gt[:, 2].max()

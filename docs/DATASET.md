@@ -92,7 +92,7 @@ pc_v2/
 | `*/partial/cav_NNN_Lk.npy` | float32 | (8192, 3) | `x, y, z`; x and y in metres, z in recorded vertical units (×0.3048 for metres) |
 | `*/complete/cav_NNN_Lk.npy` | float32 | (16384, 3) | same frame as `partial/` |
 | `*/gt_field/cav_NNN.npy` | float32 | (201, 360) | radius field in metres; rows from the cavity floor upward (201 layers), 360 columns at 1° azimuth |
-| `samples.csv` | CSV | 1500 × 11 | `name, num, group, split, level, combo, coverage, spacing_m, p_loss, shadow_limited, seed`; `spacing_m` is a layer spacing in recorded units (×0.3048 for metres), `p_loss` is the result of multiple missingness mechanisms combined; `coverage` is the source-grid retention after all visibility mechanisms |
+| `samples.csv` | CSV | 1500 × 11 | `name, num, group, split, level, combo, coverage, spacing_m, p_loss, shadow_limited, seed`; `spacing_m` is a layer spacing in recorded units (×0.3048 for metres), `p_loss` is the calibrated whole-layer dropout parameter; `coverage` is the realized source-grid retention after all visibility mechanisms |
 | `splits/{train,val,test}.txt` | text | 400 / 50 / 50 | one cavity name per line |
 
 `train/`, `val/` and `test/` hold 1200, 150 and 150 samples; the three tiers of one cavity always
@@ -184,7 +184,7 @@ pc_v2/
 | `*/partial/cav_NNN_Lk.npy` | float32 | (8192, 3) | `x, y, z`；x、y 为米，z 为记录垂向单位（×0.3048 得米） |
 | `*/complete/cav_NNN_Lk.npy` | float32 | (16384, 3) | 与 `partial/` 同一坐标系 |
 | `*/gt_field/cav_NNN.npy` | float32 | (201, 360) | 半径场（米）；行自腔底向上共 201 层，360 列为 1° 方位 |
-| `samples.csv` | CSV | 1500 × 11 | `name, num, group, split, level, combo, coverage, spacing_m, p_loss, shadow_limited, seed`；`spacing_m` 为记录单位下的层间距（×0.3048 得米），`p_loss` 为多种缺失机制复合后的结果；`coverage` 为所有可见性机制作用后的源网格保留率 |
+| `samples.csv` | CSV | 1500 × 11 | `name, num, group, split, level, combo, coverage, spacing_m, p_loss, shadow_limited, seed`；`spacing_m` 为记录单位下的层间距（×0.3048 得米），`p_loss` 为联合标定得到的整层丢弃参数；`coverage` 为所有可见性机制作用后的实际源网格保留率 |
 | `splits/{train,val,test}.txt` | 文本 | 400 / 50 / 50 | 每行一个腔名 |
 
 train/val/test 分别包含 1200/150/150 个样本；同一腔体的三个档位始终落在同一划分内。Sansmic 的 TOML

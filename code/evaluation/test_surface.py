@@ -6,8 +6,8 @@ from pathlib import Path
 from scipy.spatial import cKDTree
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 ROOT = Path(_ROOT)
 WORK = ROOT / "validate/test_predictions"
@@ -18,7 +18,7 @@ ALIAS = {"BM": "adapointr_masked", "E2": "adapointr_full", "PCN": "pcn",
 METHODS = [ALIAS.get(m, m) for m in ["BM", "E2", "PCN", "PoinTr", "B1", "B2", "B3"]]
 NS, NT = 500, 72
 DTH = 2 * np.pi / NT
-K_NN = 17            # 自身 + 16 邻点
+K_NN = 17
 SCALE = 0.3048
 
 dfv = pd.read_csv(ROOT / "dataset/pc_v2/samples.csv", encoding="utf-8-sig")
@@ -33,16 +33,16 @@ def scale_z(P):
 
 
 def pca_normals(P, k=K_NN, chunk=4096):
-    """局部 PCA 法向：每个点的邻域为自身+k-1 个最近邻；返回单位法向（最小特征值对应特征向量）。"""
+    """Return unit PCA normals from local nearest neighbours."""
     P = np.asarray(P, dtype=np.float64)
     tree = cKDTree(P)
-    _, idx = tree.query(P, k=k)                     # (n,k)，第 0 列为自身
+    _, idx = tree.query(P, k=k)                     # Shape (n,k); column 0 is the point itself
     N = np.empty((P.shape[0], 3), dtype=np.float64)
     for s in range(0, P.shape[0], chunk):
         X = P[idx[s:s + chunk]]                     # (b,k,3)
         Xc = X - X.mean(axis=1, keepdims=True)
-        C = np.einsum("bki,bkj->bij", Xc, Xc) / k   # (b,3,3) 协方差
-        _, V = np.linalg.eigh(C)                    # 升序特征值
+        C = np.einsum("bki,bkj->bij", Xc, Xc) / k   # Shape (b,3,3) covariance
+        _, V = np.linalg.eigh(C)                    # Eigenvalues in ascending order
         n = V[:, :, 0]
         nrm = np.linalg.norm(n, axis=1, keepdims=True)
         nrm[nrm == 0.0] = 1.0
@@ -51,7 +51,7 @@ def pca_normals(P, k=K_NN, chunk=4096):
 
 
 def normal_angles(P, G, tG, Ng):
-    """预测法向与最近真值点法向的夹角（度）。tG/Ng 为真值侧已建好的树与法向。"""
+    """Return angles to nearest ground-truth normals."""
     Np = pca_normals(P)
     _, j = tG.query(P, k=1)
     dot = np.abs(np.einsum("ij,ij->i", Np, Ng[j]))
@@ -59,7 +59,7 @@ def normal_angles(P, G, tG, Ng):
 
 
 def mean_radius_grid(P, xc, yc, zmin, H):
-    """500x72 (z,theta) 网格，格内平均半径；空格为 NaN；不填充。"""
+    """Compute grid mean radius, leaving empty cells NaN."""
     P = P.astype(np.float64)
     dz = H / NS
     k = np.clip(((P[:, 2] - zmin) / dz).astype(int), 0, NS - 1)
@@ -76,7 +76,7 @@ def mean_radius_grid(P, xc, yc, zmin, H):
 
 
 def curvature_err(Rp, Rg):
-    """半径场沿 z 二阶差分的绝对误差，仅在两端三格均有效处计算。返回误差向量（可能为空）。"""
+    """Compute second radial differences across valid row triples."""
     vp = np.isfinite(Rp)
     vg = np.isfinite(Rg)
     valid = vp[:-2] & vp[1:-1] & vp[2:] & vg[:-2] & vg[1:-1] & vg[2:]
@@ -104,7 +104,7 @@ for tag in ["orig", "new"]:
                 pred = scale_z(pred)
             assert pred.shape == (16384, 3) and np.isfinite(pred).all()
             ang = normal_angles(pred, gt, tG, Ng)
-            d, _ = tG.query(pred, k=1)              # 逐点预测至真值距离
+            d, _ = tG.query(pred, k=1)
             Rp = mean_radius_grid(pred, xc, yc, zmin, H)
             cerr = curvature_err(Rp, Rg)
             rec = dict(method=m, i=i, cav=str(dfv.loc[i, "name"]),

@@ -1,13 +1,12 @@
-# negative_control_eval.py — negative-control and initialization-stratum evaluation
-# 管线复刻 source_archive/mu/init_eval.py（常量与函数逐行一致，不依赖 ckpt）
+# Evaluate negative controls and initialization strata.
 import numpy as np
 import pandas as pd
 from pathlib import Path
 from scipy.spatial import cKDTree
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 RW = 0.61
 Z_LO, Z_HI = 2.0, 60.0
@@ -61,11 +60,10 @@ def volume_of(areas, zmin, H):
     return float(np.trapz(areas[m], zc[m])), int(m.sum())
 
 def cd_l1_m(P, G):
-    """与 init_eval 同公式：0.5*(mean_min(P,G)+mean_min(G,P))，精确最近邻"""
+    """Compute symmetric Chamfer-L1 with exact nearest neighbours."""
     tP, tG = cKDTree(P), cKDTree(G)
     return 0.5 * (tP.query(G, k=1)[0].mean() + tG.query(P, k=1)[0].mean())
 
-# ---- meta（每样本一次） ----
 dfv = pd.read_csv(_ROOT / 'dataset/pc_v2/samples.csv', encoding='utf-8-sig')
 dfv = dfv[dfv['split'] == 'val'].reset_index(drop=True)
 assert len(dfv) == 150
@@ -84,7 +82,6 @@ for i in range(150):
                    V_ref=V_ref, V_field=V_field)
 print('meta ok', flush=True)
 
-# ---- 方法定义 ----
 def find_pred_dir(tag):
     for cand in [WORK / tag, WORK / tag / tag]:
         if (cand / '000.npy').exists():

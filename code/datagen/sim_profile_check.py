@@ -1,12 +1,5 @@
-# Sanity checks on simulated source profiles before dataset assembly.
 
-"""sim_profile_check.py — v2 仿真剖面健康性检查（阶段二，standalone，纯标准库）
-
-用法：python sim_profile_check.py <radius_csv目录> [--out 汇总csv路径]
-
-输入：cav_*.radius.csv（首列 z 深度 ft，自腔底向腔顶递减；末列为最终时刻半径 ft）
-口径与判定线：同v2 数据集规范的第二阶段；v1 参照值内嵌于 REF。
-"""
+"""Check simulated source profiles before dataset assembly."""
 import argparse
 import csv
 import glob
@@ -15,15 +8,15 @@ import os
 import statistics as st
 
 FT2M = 0.3048
-SLENDER_FT = 2.5          # 未溶阈值（ft），略高于初始 blank 2.0 ft
-GATES = {                  # v2 验收红线
-    "L_med_max_m": 30.0,   # 底部未溶段中位
-    "L_any_max_m": 80.0,   # 任一腔须单独复核
-    "frac_med_max": 0.10,  # 占比中位
-    "frac25_max_n": 0.05,  # 占比>25% 的腔数比例
+SLENDER_FT = 2.5  # Threshold slightly exceeds the initial blank radius.
+GATES = {
+    "L_med_max_m": 30.0,
+    "L_any_max_m": 80.0,
+    "frac_med_max": 0.10,
+    "frac25_max_n": 0.05,
 }
 REF = {"n": 500, "L_med_m": 167.0, "frac_med": 0.38,
-       "rmax_med_m": 29.7, "rmax_min_m": 5.4, "rmax_max_m": 83.7}  # v1 实测
+       "rmax_med_m": 29.7, "rmax_min_m": 5.4, "rmax_max_m": 83.7}
 
 
 def cavity_stats(path):
@@ -36,12 +29,12 @@ def cavity_stats(path):
     for row in rows[1:]:
         if len(row) < 2:
             continue
-        z.append(float(row[0])); r.append(float(row[-1]))  # 末列 = 最终时刻
+        z.append(float(row[0])); r.append(float(row[-1]))  # Last column = final time
     n = len(z)
     dz = abs(z[0] - z[1]) if n > 1 else 0.0
     H = (max(z) - min(z)) + dz
     Lb = 0
-    for v in r:                      # 自腔底（首行）向上连续未溶段
+    for v in r:                      # Continuous undissolved segment upward from the cavity floor (first row)
         if v < SLENDER_FT:
             Lb += 1
         else:

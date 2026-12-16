@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Per-level CD-L2 eval of pilot best ckpt on val split (normalised space, same口径 as training)."""
+"""Evaluate validation CD-L2 by coverage tier."""
 import sys, time
 from pathlib import Path
 import numpy as np
@@ -7,8 +7,8 @@ import torch
 import pandas as pd
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 ROOT = Path(_ROOT)
 import argparse as _ap

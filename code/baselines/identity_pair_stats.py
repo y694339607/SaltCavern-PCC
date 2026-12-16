@@ -1,5 +1,4 @@
-# identity 与 AdaPoinTr 掩码配置的统一口径复算
-# 参考体积、封闭积分和物理米制 CD-L1 均按主评估管线计算。
+# Evaluate identity and masked AdaPoinTr with unified metrics.
 import os
 from pathlib import Path
 import hashlib
@@ -120,7 +119,7 @@ def recompute_split(split):
             stem = f"{r.cav}_L{int(r.level)}"
             obs = read_array(zf, f"partial/{stem}.npy")
             gt = read_array(zf, f"complete/{stem}.npy")
-            # 主评估脚本对半径场保留 float32 运算；此处保持相同精度以复现其参考体积。
+            # Preserve float32 radius-field arithmetic for reference volumes.
             gf = np.load(io.BytesIO(zf.read(f"gt_field/{r.cav}.npy")))
             assert obs.shape == (8192, 3) and gt.shape == (16384, 3)
             assert gf.shape == (201, 360) and gf.dtype == np.float32
@@ -133,7 +132,7 @@ def recompute_split(split):
                 radial_areas(np.vstack([obs, wb]), xc, yc, zmin, H), zmin, H
             )
             gf2 = np.where(gf > 0, gf, 0.0)
-            # 显式提升 pi 为 float64，复现主评估原环境的 NumPy 标量提升行为。
+            # Promote pi to float64 for NumPy compatibility.
             V_field = float(np.float64(np.pi) * np.mean(gf2 ** 2, axis=1).sum() * H / 200)
             src = source[(source["cav"] == r.cav) & (source["level"] == r.level)].iloc[0]
             rows.append(dict(

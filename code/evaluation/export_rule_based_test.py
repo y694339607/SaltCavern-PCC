@@ -1,10 +1,5 @@
-# export_rule_based_test.py —  test 导出：B1/B2/B3 传统基线
-# 本脚本是  baseline_recon.py（归档，val 版）的 test split 最小改编：
-# 场构造、采样方式、超参数（500×72、B2 每切片≥3 观测、B3 IDW power=2 k=8）、
-# 采样种子 20261015、共享 rng 流逐样本顺序抽取，全部逐字保留，不得调优。
-# Deviations from the validation export: split val -> test and output to pred_<tag>/.
-# 增补映射/形状/有限性断言与逐件 SHA256 清单。
-# 用法：cd /data && python validate/test/export_rule_based_test.py
+# Export rule-based baseline predictions for test data.
+# Preserve baseline sampling order and hyperparameters.
 import hashlib
 import sys
 import time
@@ -17,8 +12,8 @@ from scipy.ndimage import map_coordinates
 from scipy.spatial import cKDTree
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 ROOT = Path(_ROOT)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'models'))

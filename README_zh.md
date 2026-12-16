@@ -89,7 +89,7 @@ pip install torch numpy scipy pyyaml
 # 3. 数据：解压 dataset_pc_v2.zip 至 $SCC_ROOT/dataset/pc_v2/{train,val,test}
 
 # 4. 训练（单轮全量约 1.5 GPU 小时，RTX 4090）
-python code/models/train_pilot.py --config configs/adapointr_masked.yaml
+python code/models/train_pilot.py --config configs/adapointr_masked.yaml --mode full --model_source vendor --loss_backend chamfer --device cuda
 
 # 5. 评价：导出预测后运行指标管线
 python code/evaluation/export_adapointr_test.py            # 深度模型导出

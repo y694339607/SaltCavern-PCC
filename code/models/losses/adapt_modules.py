@@ -3,7 +3,7 @@ import torch.nn as nn
 
 
 def _cd_l2_torch(pred: torch.Tensor, gt: torch.Tensor) -> torch.Tensor:
-    """纯 PyTorch 近似 CD-L2（逐样本计算，控制显存）。数值仅用于本地闭环。"""
+    """Approximate per-sample CD-L2 for local workflow checks."""
     vals = []
     for i in range(pred.size(0)):
         d = torch.cdist(pred[i].float(), gt[i].float()) ** 2
@@ -29,10 +29,7 @@ class _CDBackend:
 
 
 class AdaptLossModule(nn.Module):
-    """ 损失适配模块。
-    B1: loss = 上游损失 + lambda_known * CD(pred_fine, partial)
-    B2: B1 + lambda_missing * CD(pred_fine, gt_missing)
-    """
+    """Add known-region and optional missing-region Chamfer terms."""
 
     def __init__(self, backend: str, stage: str,
                  lambda_known: float = 0.5, lambda_missing: float = 0.5,
@@ -46,7 +43,7 @@ class AdaptLossModule(nn.Module):
         self.cd = _CDBackend(backend)
 
     def _missing_gt(self, gt: torch.Tensor, partial: torch.Tensor):
-        """逐样本筛出到 partial 最近距离大于阈值的 gt 点（缺失区近似）。"""
+        """Select ground-truth points distant from observed points."""
         outs = []
         for i in range(gt.size(0)):
             dmin = torch.cdist(gt[i].float(), partial[i].float()).min(dim=1).values

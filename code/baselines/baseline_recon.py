@@ -1,10 +1,10 @@
-# Rule-based completion baselines (Cyl-NN / periodic spline / IDW), validation split.
+# Reconstruct validation clouds with rule-based baselines.
 
 import sys, numpy as np, pandas as pd
 from pathlib import Path
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 ROOT = Path(_ROOT)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'models'))
@@ -72,7 +72,6 @@ def field_b2(obs, xc, yc, zmin, H):
         if C[s].sum() < B2_MIN_OBS: continue
         m = C[s]>0
         th = np.mod(np.arctan2(obs[:,1]-yc, obs[:,0]-xc), 2*np.pi)
-        # 按切片取观测角
         k = np.clip(((obs[:,2]-zmin)/(H/N_SLICES)).astype(int), 0, N_SLICES-1)
         sel = (k==s)
         th_s = np.mod(np.arctan2(obs[sel,1]-yc, obs[sel,0]-xc), 2*np.pi)

@@ -1,7 +1,4 @@
-# export_pcn_test.py — test-split export of the PCN baseline (checkpoint pcn_main_e250)
-# 装载与归一化代码段复用 归档 pcn_export.py（val 版）同式链路；
-# Predictions are written to $SCC_ROOT/validate/test_final/pred_pcn/ with per-file checks and a SHA256 list.
-# 用法：cd /data && python validate/test/export_pcn_test.py
+# Export PCN predictions for the test split.
 import hashlib
 import sys
 import time
@@ -12,11 +9,11 @@ import pandas as pd
 import torch
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 ROOT = Path(_ROOT)
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'models'))            # 先显式注入训练链路径，不依赖任何 import 副作用
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'models'))  # Resolve training modules without import side effects.
 sys.path.insert(0, f"{_ROOT}/coding/pcn_baseline")
 from models import PCN  # noqa: E402
 from dataset_pc import PCv2  # noqa: E402

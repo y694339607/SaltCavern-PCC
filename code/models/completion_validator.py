@@ -42,10 +42,9 @@ def eval_ckpt(model, loader, device, cd_l2):
 
 @torch.no_grad()
 def noise_floor(val_ds, n_samples, sigma_m, device, cd_l2, seed=20260921):
-    """参考下限：partial 米制坐标加径向高斯噪声 sigma_m 后与 complete 的 CD。
-    本地 dummy 后端仅验证流程，数值无效。"""
-    rng_idx = make_rng(MASTER_SEED, [0, 3, 0])    # 用途 3：噪声地板样本选取
-    rng_noise = make_rng(MASTER_SEED, [0, 3, 1])  # 用途 3：径向噪声
+    """Estimate a radial-noise CD reference lower bound."""
+    rng_idx = make_rng(MASTER_SEED, [0, 3, 0])
+    rng_noise = make_rng(MASTER_SEED, [0, 3, 1])
     idxs = rng_idx.choice(len(val_ds), size=min(n_samples, len(val_ds)), replace=False)
     vals = []
     for idx in idxs:
@@ -68,7 +67,7 @@ def noise_floor(val_ds, n_samples, sigma_m, device, cd_l2, seed=20260921):
 
 
 def pick_representatives(val_ds):
-    """高/中/低覆盖(level 2/1/0) × perturb/control，各取首个匹配样本。"""
+    """Select representative samples by coverage tier and group."""
     picks = {}
     for level in (2, 1, 0):
         for want_perturb in (True, False):

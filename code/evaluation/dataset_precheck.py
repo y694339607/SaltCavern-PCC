@@ -1,4 +1,4 @@
-# dataset_precheck.py — P1 前置校验（执行方案_P1 §3.2；只读输入，不改写任何原始数据）
+# Run read-only dataset prechecks.
 import hashlib
 import sys
 from pathlib import Path
@@ -8,8 +8,8 @@ import pandas as pd
 import torch
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 SCALE = 0.3048
 ROOT = Path(_ROOT)

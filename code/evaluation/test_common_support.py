@@ -1,23 +1,16 @@
-# test_common_support.py — MT 测试集共同支撑体积坐标敏感性复算
-# Fixed definition of the cross-section area used throughout this file:
-#   500x72 (z,theta) 网格，格内径向聚合为 max；每层有效方位格 >=3 周向插值并计算截面积，
-#   否则该层面积为 NaN；areas/vol/wb 三个函数与原实现逐式一致（np.trapz 代 np.trapezoid，
-#   数学相同，numpy 1.26.4 无 trapezoid）。
-#   共同支撑掩码 common = isfinite(A) & isfinite(B) & isfinite(REF)，为共同有效切片集合，
-#   【不要求空间连续】；"共同高度区间"为历史名称，不得改写为连续起止区间。
-#   N_common < 10：该组合共同体积与误差记 NaN 并列入异常清单，不得插值补足或删样本。
-#   误差 E_X_pct = 100*abs(V_X_common - V_REF_common)/V_REF_common。
-# 坐标纪律：点云、真值、原井筒闭合点（原坐标 zmin+2..zmin+60 生成）及积分坐标同步 z*0.3048；
-# 不得在新坐标下重新生成井筒闭合点；mean/p95 仅可作另行标注的机制诊断，主口径保持 max。
-# 用法：cd /data && python validate/test_predictions/code/test_common_support.py
+# Recompute test common-support volume after vertical rescaling.
+# Common support comprises jointly valid, possibly non-contiguous slices.
+# Require at least ten common slices.
+# Never regenerate wellbore closure points after rescaling.
+# Max radius remains the primary area protocol.
 import numpy as np
 import pandas as pd
 from itertools import combinations
 from pathlib import Path
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 ROOT = Path(_ROOT)
 WORK = ROOT / "validate/test_predictions"
@@ -26,7 +19,7 @@ MET = WORK / "metrics"
 ALIAS = {"BM": "adapointr_masked", "E2": "adapointr_full", "PCN": "pcn",
          "PoinTr": "pointr", "B1": "cylnn", "B2": "spline", "B3": "idw"}
 METHODS = [ALIAS.get(m, m) for m in ["BM", "E2", "PCN", "PoinTr", "B1", "B2", "B3"]]
-PAIRS = list(combinations(METHODS, 2))          # 21 组
+PAIRS = list(combinations(METHODS, 2))
 SCALE = 0.3048
 NS, NT = 500, 72
 DTH = 2 * np.pi / NT
@@ -82,7 +75,6 @@ def vol(a, zmin, H):
     return (float(np.trapz(a[m], zc[m])) if m.sum() >= 10 else np.nan), int(m.sum())
 
 
-# ---- 逐样本面积场：两坐标态一次算齐 ----
 store = {tag: {m: np.full((150, NS), np.nan) for m in METHODS + ["REF"]} for tag in ["orig", "new"]}
 meta = []
 for i in range(150):
@@ -91,7 +83,7 @@ for i in range(150):
     zmin = float(gt[:, 2].min())
     H = float(gt[:, 2].max() - zmin)
     xc, yc = float(gt[:, 0].mean()), float(gt[:, 1].mean())
-    w = wb(xc, yc, zmin + 2, zmin + 60)             # 原坐标闭合点
+    w = wb(xc, yc, zmin + 2, zmin + 60)             # Wellbore closure points in original coordinates
     clouds = {"REF": gt}
     for m in METHODS:
         p = np.load(REC / f"pred_{m}" / f"{i:03d}.npy").astype(np.float64)
@@ -108,13 +100,11 @@ for i in range(150):
     if (i + 1) % 25 == 0:
         print("COMMON_AREAS_PROGRESS", i + 1, flush=True)
 
-# ---- 交叉核对锚点：原坐标 REF 体积与原实现运行结果比对（打印供回贴核对）----
 print("XCHECK_REF_ORIG i=0..4", flush=True)
 for i in range(5):
     v, n = vol(store["orig"]["REF"][i], meta[i]["zmin"], meta[i]["H"])
     print(f"  i={i} cav={meta[i]['cav']} L{meta[i]['level']} V_REF={v:.4f} N_REF={n}", flush=True)
 
-# ---- 共同支撑体积：21 组 x 150 样本 x 2 态 ----
 rows = []
 anom = []
 for tag in ["orig", "new"]:

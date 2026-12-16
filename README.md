@@ -125,7 +125,7 @@ pip install -r requirements.txt   # torch / numpy / pandas / scipy / matplotlib 
 # 3. data: unpack dataset_pc_v2.zip so that $SCC_ROOT/dataset/pc_v2/{train,val,test} exists
 
 # 4. train (one full run ≈ 1.5 GPU-hours on an RTX 4090)
-python code/models/train_pilot.py --config configs/adapointr_masked.yaml
+python code/models/train_pilot.py --config configs/adapointr_masked.yaml --mode full --model_source vendor --loss_backend chamfer --device cuda
 
 # 5. evaluate: export predictions, then run the metric pipelines
 python code/evaluation/export_adapointr_test.py            # deep-model export

@@ -1,6 +1,4 @@
-# pcn_loss.py
-# chamfer 损失：优先用 extensions/chamfer_distance 编译扩展（GPU、显存安全），
-# 不可用时按样本分块回退 torch.cdist。两路均为双向 chamfer 均值（L1 口径，扩展返回平方距离开根号）。
+# Compute bidirectional Chamfer-L1 with extension or PyTorch fallback.
 import torch
 
 try:
@@ -12,7 +10,7 @@ except Exception:
 
 
 def cd_l1(a, b):
-    """a, b: (B, N, 3) / (B, M, 3)，返回标量（双向均值）。"""
+    """Return scalar bidirectional Chamfer-L1 for batched clouds."""
     if _HAS_EXT:
         d1, d2 = _EXT(a.contiguous(), b.contiguous())
         return torch.sqrt(d1).mean() + torch.sqrt(d2).mean()

@@ -36,12 +36,12 @@ def pick_device(name):
 
 def build_model(model_cfg: dict, model_source: str):
     if model_source == "stub":
-        # 本地免编译路径：仅用于 dummy 闭环，不得用于正式结果
+        # Dummy backend validates workflows only; never use formally.
         from smoke_cpu_forward import load_adapointtr, to_namespace
         AdaPoinTr = load_adapointtr(VENDOR_ROOT)
         return AdaPoinTr(to_namespace(model_cfg))
 
-    # 平台路径：要求已安装 chamfer_dist / pointnet2_ops / KNN_CUDA
+    # Requires Chamfer, PointNet2, and KNN CUDA extensions.
     sys.path.insert(0, VENDOR_ROOT)
     from easydict import EasyDict  # noqa: E402
     from models import build_model_from_cfg  # noqa: E402
@@ -65,7 +65,7 @@ def make_cd_l2(loss_backend: str):
 
         return cd_l2
 
-    # dummy 近似：子采样到 2048 后逐样本 CD，仅供本地闭环，数值无效
+    # Dummy CD approximation; values are invalid.
     rng = torch.Generator().manual_seed(20260921)
 
     def cd_l2(pred, gt):
@@ -177,7 +177,6 @@ def main():
     logdir.mkdir(parents=True, exist_ok=True)
     ckptdir.mkdir(parents=True, exist_ok=True)
 
-    # 数据
     ds = PairedDataset(
         root=cfg["data"]["root"],
         split=cfg["data"]["train_split"],
@@ -209,7 +208,6 @@ def main():
         collate_fn=collate_fn, generator=g, drop_last=False,
     )
 
-    # val
     val_ds = PairedDataset(
         root=cfg["data"]["root"],
         split=cfg["data"]["val_split"],
@@ -221,7 +219,6 @@ def main():
         val_ds, batch_size=batch_size, shuffle=False, num_workers=0, collate_fn=collate_fn,
     )
 
-    # 模型与损失
     model = build_model(cfg["model"], args.model_source).to(device)
     if args.resume:
         _sd = torch.load(args.resume, map_location=device, weights_only=False)
@@ -272,7 +269,7 @@ def main():
                         loss = loss_denoised + loss_recon
                         lc = cfg.get("loss", {}) or {}
                         if lc.get("band_mask", True):
-                            # BM band mask v4: v3 mask + bottom-zone extra CD (weight lambda, zone outside band)
+                            # Add bottom-zone CD outside the main band mask.
                             _bw = float(lc.get("bottom_weight", 0.0))
                             _bz = lc.get("bottom_zone", [60, 250])
                             scale_b = batch["scale"].to(device).view(-1, 1)
@@ -330,7 +327,7 @@ def main():
                                 cd_f = (torch.sqrt(d1f).mean() + (w_f * torch.sqrt(d2f)).sum() / w_f.sum()) / 2
                                 loss = loss - model.loss_func(pred_fine, gt) + cd_f
                     else:
-                        loss = ret[-1].float().sum() * 0.0  # 可反传零损失，仅闭环
+                        loss = ret[-1].float().sum() * 0.0  # Differentiable zero loss for workflow checks.
                     if adapt_losses is not None:
                         loss = loss + adapt_losses(ret, partial, gt)
 

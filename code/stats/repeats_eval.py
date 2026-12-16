@@ -9,8 +9,8 @@ import pandas as pd
 import torch
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 ROOT = Path(_ROOT)
 VOL = ROOT / "validate/volume"
@@ -31,7 +31,7 @@ SPECS = [
     dict(tag="MS_P2_E2", pair="P2", arm="E2", init_seed=20260921, order_seed=20261102,
          ckpt="validate/pilot/ckpt/MS_P2_E2_i20260921_o20261102_best.pt"),
 ]
-HIST = [  # 历史参照（可选）：须已有 pred_adapointr_full / pred_adapointr_masked 导出存档
+HIST = [
     dict(tag="E2", pair="HIST", arm="E2", init_seed=20260921, order_seed=20260921,
          ckpt="validate/pilot/ckpt/full_region_main_e169.pt", dirname="pred_adapointr_full"),
     dict(tag="BM", pair="HIST", arm="BM", init_seed=20260921, order_seed=20260921,
@@ -109,7 +109,7 @@ def cd_l1_m(P, G):
     return 0.5 * (mean_min(P, G) + mean_min(G, P))
 
 
-# 每样本的 gt 几何量与 V_ref、V_field（两种配置共用，只算一次）
+# Compute shared reference geometry once per sample.
 meta = {}
 for i in range(150):
     gt = np.load(VOL / "gt" / f"{i:03d}.npy").astype(np.float64)

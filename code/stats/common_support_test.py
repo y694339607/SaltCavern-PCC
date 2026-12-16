@@ -1,14 +1,7 @@
-# test_id_common.py — 测试集 ID-1024—掩码配置(BM) 共同支撑复算
-# 固定口径：areas/vol/wb 与参考实现逐式一致；
-# 500x72 网格、格内 max、有效方位格>=3 周向插值、共同掩码为切片集合不要求连续、
-# N_common<10 记 NaN 并列异常清单；同一共同掩码对应层中心 zc 上梯形积分；
-# E_X_pct = 100*abs(V_X_common - V_REF_common)/V_REF_common；配对差 = E_BM - E_ID1024。
-# 原基准坐标，不执行 z*0.3048；ID-1024 由 8192 观测按固定抽取协议抽取：
-#   Philox(SeedSequence(20260921, spawn_key=[num, level, 2])).permutation(8192)[:1024]
-# 控制值：N_slice 均值 ID-1024≈157.1、BM≈402.2（与 n_slice_per_sample_full 测试集一致）。
-# 用法：
-#   python test_id_common.py --samples 0,1,2   # 先行试算（§4）
-#   python test_id_common.py                   # 正式计算（§5）
+# Recompute test common support for ID-1024 and BM.
+# Common support comprises jointly valid, possibly non-contiguous slices.
+# Keep original coordinates and fixed ID-1024 sampling.
+# Require at least ten common slices.
 import argparse
 import hashlib
 import sys
@@ -18,13 +11,13 @@ import numpy as np
 import pandas as pd
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 ROOT = Path(_ROOT)
 REC = ROOT / "validate/test_predictions/recovered"
 MET = ROOT / "validate/test_predictions/metrics"
-OBS_DIR = ROOT / "dataset/pc_v2/test/partial"      # 8192 点观测（米制）
+OBS_DIR = ROOT / "dataset/pc_v2/test/partial"
 NS, NT = 500, 72
 DTH = 2 * np.pi / NT
 CONTROL_ID = 157.1
@@ -103,7 +96,6 @@ def main():
         w = wb(xc, yc, zmin + 2, zmin + 60)
         zc = zmin + (np.arange(NS) + .5) * H / NS
 
-        # ID-1024：固定抽取协议抽取
         obs_p = OBS_DIR / f"{name}_L{level}.npy"
         assert obs_p.exists(), f"观测缺失 {obs_p}"
         obs = np.load(obs_p).astype(np.float64)
@@ -117,7 +109,7 @@ def main():
         a_bm = areas(np.vstack([bm, w]), xc, yc, zmin, H)
         a_rf = areas(np.vstack([gt, w]), xc, yc, zmin, H)
         n_id, n_bm, n_rf = int(np.isfinite(a_id).sum()), int(np.isfinite(a_bm).sum()), int(np.isfinite(a_rf).sum())
-        assert n_id == n_id  # NaN 防护（n 为 int）
+        assert n_id == n_id
         if trial:
             print(f"TRIAL i={i} {name}_L{level} areas_dims=({a_id.shape[0]},{a_bm.shape[0]},{a_rf.shape[0]}) "
                   f"N=({n_id},{n_bm},{n_rf})", flush=True)
@@ -150,7 +142,7 @@ def main():
         return
     assert len(df) == 150
 
-    # 控制核验（§6）：全支撑 N_slice 均值与正式表/控制值一致
+    # Check full-support mean slice counts.
     m_id = df["N_id1024"].mean()
     m_bm = df["N_bm"].mean()
     ns_tab = pd.read_csv(MET / "n_slice_per_sample_test.csv")

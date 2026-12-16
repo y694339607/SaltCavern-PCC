@@ -1,9 +1,5 @@
-# repeats_stats.py — 阶段三：统计分析（指南 7.3、8.1）
-# 统计种子固定 20261103；腔体为重采样单位的配对 bootstrap 10000 次，95% 百分位 CI。
-# 主统计：err_field_abs（V_field 口径）配对差 BM-E2；err_ref_abs 为敏感性口径；
-# 普通 150 样本 Wilcoxon 仅作补充，不作为主统计（指南 7.3）。
-# 腔体级 CI 反映当前 50 个验证腔体内的不确定性，不得解释为任意初始化种子的总体显著性。
-# 用法：cd /data && python validate/ms/repeats_stats.py [--csv validate/volume/ms_long_table.csv]
+# Analyze paired repeats with cavity-cluster bootstrap.
+# Cavity intervals do not measure population significance.
 import argparse
 from pathlib import Path
 
@@ -11,8 +7,8 @@ import numpy as np
 import pandas as pd
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 BOOT = 10000
 RNG_SEED = 20261103
@@ -73,7 +69,7 @@ for pair in pairs:
         summ_rows.append(dict(pair=pair, metric=metric, arm="BM-E2_diff", mean=diff.mean(),
                               median=diff.median(), max=diff.max(), n=len(diff),
                               ci_lo=lo, ci_hi=hi, p_neg=p_neg))
-    dV = summ_rows[-3]["mean"]  # err_field_abs diff mean（主指标）
+    dV = summ_rows[-3]["mean"]  # Primary paired field-error difference.
     cd_deterior = None
     cd = cav["cd_l1_m"].unstack("arm")
     cddiff = (cd["BM"] - cd["E2"]).dropna()
@@ -87,7 +83,7 @@ for pair in pairs:
     verdicts[pair] = dict(dV=dV, cd_ok=not cd_deterior)
     report.append("")
 
-# Wilcoxon（补充统计，非主统计）
+# Supplementary Wilcoxon test.
 try:
     from scipy.stats import wilcoxon
     for pair in pairs:
@@ -99,7 +95,7 @@ try:
 except ImportError:
     report.append("[补充] scipy 不可用，Wilcoxon 跳过（非主统计，不影响判定）")
 
-# 跨配对方向一致性（按预注册判据 3.3 给出建议，最终裁定属用户）
+# Summarize direction consistency across pairs.
 both_dV_neg = all(v["dV"] < 0 for v in verdicts.values())
 both_cd_ok = all(v["cd_ok"] for v in verdicts.values())
 if both_dV_neg and both_cd_ok:

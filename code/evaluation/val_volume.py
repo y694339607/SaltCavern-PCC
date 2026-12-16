@@ -1,17 +1,14 @@
-# val_volume.py — P1 验证集体积物理米制重算（适配自 test_volume.py，固定实现）
-# 固定口径（逐式沿用）：井筒闭合点原坐标 zmin+2..zmin+60 生成（RW=0.61, dz=0.5, 36 方位）后随云缩放；
-# 500×72 网格 max 半径，有效方位格 ≥3 周向插值否则该层 NaN；有限层 ≥10 梯形积分。
-# 锚点：v27《可积分切片_逐样本复算.csv》（REF/ID/B1/B2/B3/PoinTr 逐样本 V 与 N）与
-#       《recompute_BM_validation.csv》（BM 逐样本 V_pred/V_field/V_ref/n_slices）；E2/PCN 无逐样本锚点仅记录。
-# N_slice 双重不变性：N_orig == N_new（尺度不变性）且 N_orig == N_归档（验收清单 #2），翻格逐条留档不静默。
+# Recompute validation volume after vertical coordinate rescaling.
+# Never regenerate wellbore closure points after rescaling.
+# Require slice-count invariance and archive bin flips.
 import sys
 from pathlib import Path
 import numpy as np
 import pandas as pd
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 ROOT = Path(_ROOT)
 WORK = ROOT / "validate/rescale_work"
@@ -42,7 +39,7 @@ dfv = dfv[dfv["split"] == "val"].reset_index(drop=True)
 assert len(dfv) == 150
 kq = pd.read_csv(ANCH / "可积分切片_逐样本复算.csv")
 bm = pd.read_csv(ANCH / "recompute_BM_validation.csv")
-kq = kq[kq["split"].isin(["val", "validation"])].reset_index(drop=True)   # 源表含 val+test 共 300 行
+kq = kq[kq["split"].isin(["val", "validation"])].reset_index(drop=True)
 bm = bm[bm["split"].isin(["val", "validation"])].reset_index(drop=True)
 assert len(kq) == 150 and len(bm) == 150
 
@@ -103,7 +100,7 @@ def obs_of(i, tag):
     return obs.astype(np.float64)
 
 def anchor_val(method, i, field):
-    """field: 'V' 或 'N'；返回 v27 锚点（BM 走 bm 表，其余走 kq 表）。"""
+    """Return archived volume or slice-count anchors by method."""
     if method == "BM":
         col = {"V": "V_pred", "N": "n_slices"}[field]
         return float(bm.loc[i, col])
@@ -166,7 +163,6 @@ for i in range(150):
         else:
             anom.append(dict(i=i, cav=name, field=f"V_pred_{tag}", V_o=V_o, V_n=V_n,
                              note="volume non-finite"))
-        # v27 锚点核对（E2/PCN 无锚点跳过）
         if tag in ("BM", "REF", "B1", "B2", "B3", "PoinTr", "ID-1024"):
             aV = anchor_val(tag, i, "V"); aN = int(anchor_val(tag, i, "N"))
             if np.isfinite(V_o) and abs(V_o - aV) > max(1e-4 * abs(aV), 1.0):

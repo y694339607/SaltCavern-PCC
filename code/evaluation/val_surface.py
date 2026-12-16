@@ -1,6 +1,4 @@
-# val_surface.py — P1 验证集局部表面物理米制重算（逐式适配 test_surface.py）
-# 论文锚点（v34 §3.3 [85]，验证集中位数，orig 态）：BM 法向均值 6.54 / p90 10.22 / 散布 p95 2.41；
-# B1 22.99 / 68.80 / 2.35（单位：度、m）
+# Recompute validation surface metrics after vertical rescaling.
 import sys
 from pathlib import Path
 import numpy as np
@@ -8,8 +6,8 @@ import pandas as pd
 from scipy.spatial import cKDTree
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 ROOT = Path(_ROOT)
 WORK = ROOT / "validate/rescale_work"
@@ -132,7 +130,6 @@ med = wide.groupby("method")[["normal_mean_orig", "normal_mean_new",
 med.to_csv(MET / "val_局部表面_中位数汇总.csv", encoding="utf-8-sig")
 print(med.round(4).to_string(), flush=True)
 
-# 论文锚点（v34 §3.3[85]，验证集中位数，orig 态）
 check(abs(med.loc["BM", "normal_mean_orig"] - 6.54) <= 0.05,
       f"val BM normal_mean 中位 {med.loc['BM','normal_mean_orig']:.3f} vs 论文 6.54")
 check(abs(med.loc["BM", "normal_p90_orig"] - 10.22) <= 0.05,

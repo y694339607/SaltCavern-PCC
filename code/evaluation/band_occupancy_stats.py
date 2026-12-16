@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
-"""WP1 观测侧统计：val 150 样本带内观测/gt/面积占比（带界 zmin+2..zmin+60，辅列 2..40）。
-列：name,level,n_obs1024,n_obs1024_40,o1024,o1024_40,n_obs8192,o8192,n_gt,g,a_area(近似),H,zmin
-o=带内观测/总观测; g=带内gt/16384; a_area=带表面积占比(gt_field逐行中位半径×dz加权,线性z映射近似)"""
+"""Summarize observed and target occupancy within evaluation bands."""
 import sys
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -32,7 +30,7 @@ for i in range(len(ds)):
     m60_g  = (gt[:,2]>zmin+Z_LO)&(gt[:,2]<zmin+Z_HI)
     a_area = np.nan
     if gf_path.exists() and H > 0:
-        gf = np.load(gf_path)              # (201,360) 半径网格
+        gf = np.load(gf_path)
         r_row = np.median(gf, axis=1)
         n_r = len(r_row)
         z_row = zmin + np.arange(n_r) * H / (n_r - 1)
@@ -52,5 +50,5 @@ print('rows:', len(out), '| NaN count:', int(out.isna().sum().sum() - out['a_are
 print('o1024 describe:'); print(out['o1024'].describe().round(5).to_string())
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)

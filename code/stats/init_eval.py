@@ -1,4 +1,4 @@
-# init_eval.py — MU/评估：repeats_eval.py 参数化同文改写（数值口径不变）
+# Evaluate paired-repeat metrics for arbitrary initialization.
 import argparse, sys
 from pathlib import Path
 import numpy as np
@@ -6,8 +6,8 @@ import pandas as pd
 import torch
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 ROOT = Path(_ROOT)
 VOL = ROOT / "validate/volume"

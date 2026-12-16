@@ -3,16 +3,7 @@ import torch.nn as nn
 
 
 class PCN(nn.Module):
-    """
-    "PCN: Point Cloud Completion Network"
-    (https://arxiv.org/pdf/1808.00671.pdf)
-
-    Attributes:
-        num_dense:  16384
-        latent_dim: 1024
-        grid_size:  4
-        num_coarse: 1024
-    """
+    """Point Cloud Completion Network."""
 
     def __init__(self, num_dense=16384, latent_dim=1024, grid_size=4):
         super().__init__()
@@ -59,19 +50,17 @@ class PCN(nn.Module):
         a = torch.linspace(-0.05, 0.05, steps=self.grid_size, dtype=torch.float).view(1, self.grid_size).expand(self.grid_size, self.grid_size).reshape(1, -1)
         b = torch.linspace(-0.05, 0.05, steps=self.grid_size, dtype=torch.float).view(self.grid_size, 1).expand(self.grid_size, self.grid_size).reshape(1, -1)
         
-        self.register_buffer('folding_seed', torch.cat([a, b], dim=0).view(1, 2, self.grid_size ** 2))  # (1, 2, S)，buffer 化以随 .to(device) 迁移并入档
+        self.register_buffer('folding_seed', torch.cat([a, b], dim=0).view(1, 2, self.grid_size ** 2))  # Buffer follows devices and checkpoints.
 
     def forward(self, xyz):
         B, N, _ = xyz.shape
         
-        # encoder
         feature = self.first_conv(xyz.transpose(2, 1))                                       # (B,  256, N)
         feature_global = torch.max(feature, dim=2, keepdim=True)[0]                          # (B,  256, 1)
         feature = torch.cat([feature_global.expand(-1, -1, N), feature], dim=1)              # (B,  512, N)
         feature = self.second_conv(feature)                                                  # (B, 1024, N)
         feature_global = torch.max(feature,dim=2,keepdim=False)[0]                           # (B, 1024)
         
-        # decoder
         coarse = self.mlp(feature_global).reshape(-1, self.num_coarse, 3)                    # (B, num_coarse, 3), coarse point cloud
         point_feat = coarse.unsqueeze(2).expand(-1, -1, self.grid_size ** 2, -1)             # (B, num_coarse, S, 3)
         point_feat = point_feat.reshape(-1, self.num_dense, 3).transpose(2, 1)               # (B, 3, num_fine)

@@ -1,8 +1,6 @@
-"""V2 toml 批量修订：blank 半径 0.41-0.57 ft、注水点腔底上方 25-35 m。
-种子 20261008*100000+i 逐腔派生，可复现。
-用法：SCC_WORK=/path/to/d34_batch python configure_leaching.py"""
+"""Randomize blank radius and injection height reproducibly."""
 import os, re, random, pathlib
-BASE = pathlib.Path(os.environ.get("SCC_WORK", "work/d34_batch"))   # TOML working tree
+BASE = pathlib.Path(os.environ.get("SCC_WORK", "work/d34_batch"))
 for i in range(500):
     p = BASE / "tomls" / f"cav_{i:03d}.toml"
     t = p.read_text(encoding="utf-8")

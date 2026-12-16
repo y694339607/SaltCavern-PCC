@@ -1,16 +1,7 @@
-# volume_pipeline.py — N_slice 固定口径补算
-# 计算依据：the frozen reference implementation（wellbore_points/
-# radial_areas/volume_of 逐式一致）；仅保留 volume_of 第二返回值并导出。
-# 不得改动：点云读取与样本筛选、井筒闭合、切片与方位网格、格内 max、周期插值、
-# 面积与体积积分、坐标。原基准坐标，不执行 z*0.3048。
-# N_slice 定义：预测点云（含井筒闭合点）在 500 层网格上具有有限面积的层数。
-# zmin/H/xc/yc 一律取自对应完整点云真值；可积分层 <10 时 V 为 NaN 但 N_slice 仍输出。
-# 用法：
-#   python volume_pipeline.py --split test --pred_root $SCC_ROOT/validate/test_predictions/recovered \
-#       --gt_dir $SCC_ROOT/validate/test_predictions/recovered/gt \
-#       --field_dir $SCC_ROOT/dataset/pc_v2/test/gt_field \
-#       --methods masked,full,pcn,pointr,cylnn,spline,idw --outdir $SCC_ROOT/validate/test_predictions/metrics \
-#       --check_table $SCC_ROOT/validate/test_predictions/metrics/mt_long_table_recalc_orig.csv
+# Compute N_slice with the frozen volume protocol.
+# Keep original coordinates and wellbore closure points.
+# N_slice counts finite-area prediction layers, including closure points.
+# Export N_slice even when volume is undefined.
 import argparse
 import hashlib
 import sys
@@ -20,8 +11,8 @@ import pandas as pd
 from pathlib import Path
 
 import os
-_ROOT = os.environ.get("SCC_ROOT", "/data")            # dataset root: contains dataset/ and validate/
-_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)         # optional separate root for figure source archives
+_ROOT = os.environ.get("SCC_ROOT", "/data")
+_ARCHIVE = os.environ.get("SCC_ARCHIVE", _ROOT)
 
 RW = 0.61
 Z_LO, Z_HI = 2.0, 60.0
