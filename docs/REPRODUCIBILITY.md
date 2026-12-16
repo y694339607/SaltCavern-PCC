@@ -56,7 +56,7 @@ Own components · 自有组件: `code/models/paired_data/` (paired dataset and t
 
 | Metric · 指标 | Script · 脚本 (validation / test · 验证集 / 测试集) |
 |---|---|
-| CD₁ (per sample, summary, coordinate sensitivity, re-mapped pairing) | `code/evaluation/val_cd1.py` / `test_cd1.py` |
+| CD₁ (per sample, summary, coordinate sensitivity, re-mapped pairing) | `code/evaluation/val_cd1.py` / `test_cd1.py`; metric per-sample results: `results/test_cd1_rescaled_per_sample.csv`, `results/test_id1024_cd1_rescaled_per_sample.csv` |
 | Volume / N_slice (fixed closure pipeline) · 体积 / N_slice | `val_volume.py` (built on `volume_pipeline.py`) / `test_volume.py` |
 | Common support (zero-flip slice pairing) · 共同支撑 | `val_common_support.py` / `test_common_support.py` |
 | Local surface (k = 17 PCA normal / curvature / spread) · 局部表面 (additional analyses) | `val_surface.py` / `test_surface.py` |
@@ -99,7 +99,7 @@ n = 50 腔时符号检验最小可达 p ≈ 1.8×10⁻¹⁵，仅表示符号一
 | Fig. 2 simulation check and geometry statistics (a)(b)(c) · 仿真核查与几何统计 | `code/figures/fig_volume_distribution.py` (BH-104 overlay, volume distribution), `fig_perturbation_profiles.py` (representative profiles) |
 | Fig. 3 observation synthesis and mask example (a)(b)(c) · 观测合成与掩码示例 | `code/figures/fig_perturbation_types.py` ((r, z) profiles and the B band) |
 | Fig. 4 masked supervision and dual reference · 掩码监督与双参考 | schematic plus data chain; typeset in the final layout |
-| Fig. 5 the three coverage tiers (a)(b) · 三档保留率 | panels of `code/figures/fig_volume_distribution.py` |
+| Fig. 5 the three coverage tiers (a)(b) · 三档保留率 | `python code/figures/recompute_figure5.py`; inputs: `results/figure5_cd1_per_level.csv`, `results/figure5_vfield_per_level.csv` |
 
 Figures are regenerated from `predictions/` and `results/` by the scripts in
 `code/figures/`. · 各图由 `code/figures/` 中的脚本从 `predictions/` 与 `results/` 重新生成。

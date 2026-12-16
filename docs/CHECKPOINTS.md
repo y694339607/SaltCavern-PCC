@@ -18,9 +18,7 @@ A SHA-256 list accompanies the four assets; verify a download with
 
 ### Reading the file names
 
-`<method>_main_e<epoch>.pt`, where `<epoch>` is the epoch at which the released checkpoint was
-selected by validation CD₂ during a 250-epoch training budget. The file is therefore **not** the
-end-of-budget checkpoint; no end-of-budget weights are released.
+File names are release asset identifiers; the selected epoch for each asset is listed in the table. For `pcn_main_e250.pt`, `e250` denotes the 250-epoch training budget, while the released file contains the checkpoint selected at epoch 243. `pcn_main_last.pt` is not released.
 
 ### Not released as weights
 
@@ -65,8 +63,7 @@ Re-export: `code/evaluation/export_adapointr_test.py` (test) or
 
 ### 文件名的读法
 
-`<方法>_main_e<轮次>.pt`。其中 `<轮次>` 是在 250 轮训练预算内、按验证 CD₂ 选出该检查点时所在的轮次，
-因此发布的**不是**训练结束时的权重；训练结束权重未发布。
+文件名为发布资产标识，各资产被选中的轮次见表格。对于 `pcn_main_e250.pt`，`e250` 表示 250 轮训练预算，发布文件包含的是第 243 轮被选中的检查点；`pcn_main_last.pt` 未发布。
 
 ### 未以权重形式发布
 

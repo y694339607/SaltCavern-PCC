@@ -15,7 +15,8 @@
   tier to within ±0.5%), giving 1500 paired (incomplete, complete) samples.
 - Missingness mechanisms: M1 inter-layer loss, M3 self-occlusion (composite geometric criterion,
   parameter window ≤ 10 rows), M4 observation-side radial noise (σ = 0.3 m, truth unchanged), M5
-  whole-layer loss (nominal 5%, calibrated 2%–23% per cavity); M2 is the angular-resolution
+  whole-layer dropout (nominal 5%; calibrated separately for each cavern and coverage tier jointly with the other
+  visibility mechanisms); M2 is the angular-resolution
   representation limit (0.36° acquisition step mapped onto a 1° source grid, no extra deletion).
 - Layer spacing in physical metric units: L0 1.83–3.66 m, L1 2.44–4.88 m, L2 4.88–9.75 m
   (medians 3.05 / 3.66 / 7.32 m).
@@ -54,9 +55,7 @@ list in the repository (`data/splits/samples.csv`) is identical to
 
 - Released coordinates: radial coordinates are converted to metres with 0.3048; vertical
   coordinates retain foot values. The affine map `z_m = 0.3048 z` is supplied with the data.
-- Volumes, integrable-slice counts and the common-support set are invariant under this map
-  (verified: no slice flips, relative errors identical digit for digit, per-point scale deviation
-  ≤ 1.7×10⁻⁶).
+- Volumes, integrable-slice counts and the common-support set are invariant under this map.
 - CD₁ and the local surface metrics are computed in the post-map frame, which applies a weight of
   0.3048 to vertical distances; the weight is the same for all methods, so the evaluation definition
   is consistent within one frame. Training, however, was carried out in the unmapped frame; the
@@ -93,7 +92,7 @@ pc_v2/
 | `*/partial/cav_NNN_Lk.npy` | float32 | (8192, 3) | `x, y, z`; x and y in metres, z in recorded vertical units (×0.3048 for metres) |
 | `*/complete/cav_NNN_Lk.npy` | float32 | (16384, 3) | same frame as `partial/` |
 | `*/gt_field/cav_NNN.npy` | float32 | (201, 360) | radius field in metres; rows from the cavity floor upward (201 layers), 360 columns at 1° azimuth |
-| `samples.csv` | CSV | 1500 × 11 | `name, num, group, split, level, combo, coverage, spacing_m, p_loss, shadow_limited, seed`; `spacing_m` is a layer spacing in recorded units (×0.3048 for metres), `coverage` the source-grid retention |
+| `samples.csv` | CSV | 1500 × 11 | `name, num, group, split, level, combo, coverage, spacing_m, p_loss, shadow_limited, seed`; `spacing_m` is a layer spacing in recorded units (×0.3048 for metres), `p_loss` is the result of multiple missingness mechanisms combined; `coverage` is the source-grid retention after all visibility mechanisms |
 | `splits/{train,val,test}.txt` | text | 400 / 50 / 50 | one cavity name per line |
 
 `train/`, `val/` and `test/` hold 1200, 150 and 150 samples; the three tiers of one cavity always
@@ -122,7 +121,8 @@ information in `CITATION.cff` and the root README; see also `LICENSES.md`.
 - 三种观测保留率 L0/L1/L2（名义 70%/50%/30%，逐腔逐档标定，偏差 ≤ ±0.5%），共 1500 对样本
   （残缺/完整）。
 - 缺失机制：M1 层间缺失、M3 自遮挡（复合几何判据，参数窗口 ≤ 10 行）、M4 观测侧径向噪声
-  （σ = 0.3 m，不修改真值）、M5 整层丢失（名义 5%，逐腔标定 2%–23%）；M2 为角分辨率表示上限
+  （σ = 0.3 m，不修改真值）、M5 整层丢弃（名义 5%；针对每个腔体和每档覆盖度分别标定，并与其他可见性机制联合标定）；
+  M2 为角分辨率表示上限
   （0.36° 作业步长映射至 1° 源网格，不产生额外删除）。
 - 物理米制下层间距：L0 1.83–3.66 m、L1 2.44–4.88 m、L2 4.88–9.75 m（中位 3.05/3.66/7.32 m）。
 - 点云规模：残缺存储 8192 点；模型实际输入 1024 点（统一输入协议）；真值与深度模型输出 16384 点。
@@ -153,8 +153,7 @@ data from"。划分清单在仓库内为 `data/splits/samples.csv`，在数据�
 ### 坐标口径
 
 - 发布坐标：径向坐标已按 0.3048 换算为米；垂向坐标保留英尺数值；附沿垂向仿射映射 z_m = 0.3048 z。
-- 体积、可积分切片数与共同支撑集合不受该映射影响（已核验：可积分切片数无翻转、相对误差逐位一致、
-  逐点尺度偏差 ≤ 1.7×10⁻⁶）。
+- 体积、可积分切片数与共同支撑集合不受该映射影响。
 - CD₁ 与局部表面指标在映射后口径计算，等价于对垂向误差施加 0.3048 权重；该权重对各方法一致，
   因此同口径内的评价定义一致。但训练在未换算坐标下完成，坐标尺度差异对训练行为的影响未单独隔离。
 - 换算后 150 腔的 z 跨度约 299–590 m，与造腔设计范围（300–600 m）在端点与量级上一致（LHS 设计为
@@ -185,7 +184,7 @@ pc_v2/
 | `*/partial/cav_NNN_Lk.npy` | float32 | (8192, 3) | `x, y, z`；x、y 为米，z 为记录垂向单位（×0.3048 得米） |
 | `*/complete/cav_NNN_Lk.npy` | float32 | (16384, 3) | 与 `partial/` 同一坐标系 |
 | `*/gt_field/cav_NNN.npy` | float32 | (201, 360) | 半径场（米）；行自腔底向上共 201 层，360 列为 1° 方位 |
-| `samples.csv` | CSV | 1500 × 11 | `name, num, group, split, level, combo, coverage, spacing_m, p_loss, shadow_limited, seed`；`spacing_m` 为记录单位下的层间距（×0.3048 得米），`coverage` 为源网格保留率 |
+| `samples.csv` | CSV | 1500 × 11 | `name, num, group, split, level, combo, coverage, spacing_m, p_loss, shadow_limited, seed`；`spacing_m` 为记录单位下的层间距（×0.3048 得米），`p_loss` 为多种缺失机制复合后的结果；`coverage` 为所有可见性机制作用后的源网格保留率 |
 | `splits/{train,val,test}.txt` | 文本 | 400 / 50 / 50 | 每行一个腔名 |
 
 train/val/test 分别包含 1200/150/150 个样本；同一腔体的三个档位始终落在同一划分内。Sansmic 的 TOML
